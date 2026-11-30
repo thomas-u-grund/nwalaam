@@ -3,6 +3,11 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-11-30
+
+### Changed
+- Missing ties of the network (and of setting networks) are counted as no tie, as before, but the output now says so and gives their number; the help describes it. No result changes.
+
 ## [1.4.0] - 2026-11-22
 
 ### Added

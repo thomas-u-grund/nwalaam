@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.4.0  22nov2026 author: Thomas Grund}{...}
+{* *! version 1.4.1  30nov2026 author: Thomas Grund}{...}
 {marker topic}
 {title:Title}
 
@@ -39,6 +39,11 @@ never changed by the sampler and count as 0 in every statistic), one row per act
 dataset must have one row per actor, in actor order. {it:netname} is the network (default: the current network); it may be
 undirected or directed, one-mode, or a two-mode network (see {help nwalaam##twomode:Two-mode networks}). Valued networks are used as binary (a tie where the value is not 0).
 Self-loops of a one-mode network are ignored by the statistics; the command prints a one-line note when the network has some.
+{bf:Missing ties.} The model has no way to treat a tie as unknown: a missing tie ({bf:.}) of {it:netname}, or of a setting network, counts as
+no tie, in the fit and in simulation, goodness of fit and the bootstrap, and the output gives their number. This is an assumption about the data,
+and effects such as contagion depend on these ties. If many ties are missing, the results may be biased.
+
+{pstd}
 Covariates named in an effect such as {cmd:ego(}{it:var}{cmd:)} must not have missing values for any actor (of the level of the outcome, for a two-mode network): otherwise
 the command stops with error 416 and names the variable and the number of missing values. Impute or recode them first (for a centred covariate, the mean is 0).
 
@@ -339,4 +344,4 @@ A user manual (PDF in the {cmd:manual} folder of the package source) is archived
 {p 4 8 2}Stivala, A. 2023. Overcoming near-degeneracy in the autologistic actor attribute model. arXiv:2309.07338.{p_end}
 
 {hline}
-{pstd}{it:nwalaam version 1.4.0, 22 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwalaam version 1.4.1, 30 November 2026}{p_end}{* nwversion}

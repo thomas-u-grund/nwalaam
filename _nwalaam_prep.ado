@@ -1,4 +1,4 @@
-*! version 1.4.0  22nov2026 _nwalaam_prep
+*! version 1.4.1  30nov2026 _nwalaam_prep
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 * reads the data of a fit into Mata objects (__nwalaam_*): outcome, covariates, the effects (and extra effects appended, for goodness of fit)
 capture program drop _nwalaam_prep
@@ -13,6 +13,8 @@ program _nwalaam_prep
 		error 198
 	}
 	_nwsyntax `netname', max(1)
+	// a missing tie is no tie to the model: say so
+	_nwmissnote `netname'
 	local __two = ("`is2mode'" == "true")
 	local __dir = ("`directed'" == "true")
 	if `__two' {
@@ -163,6 +165,7 @@ program _nwalaam_prep
 			capture mata: mata drop __nwalaam_*
 			error 198
 		}
+		_nwmissnote `__s'
 		mata: __nwalaam_set`__k' = (editmissing(*(`__stnetobj'->get_matrix()), 0) :!= 0) :+ 0
 	}
 	mata: st_local("__dists", invtokens(__nwalaam_dn))
