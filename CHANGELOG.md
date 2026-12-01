@@ -3,6 +3,19 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.2] - 2026-12-01
+
+Help files only. No command and no result changes.
+
+### Added
+
+- The help file has an examples section.
+
+### Changed
+
+- The help file ends with the same sections as the other model packages: stored results, references, how to compile the
+  plugin and rebuild the Mata library, manual, version, author and see also.
+
 ## [1.4.1] - 2026-11-30
 
 ### Changed

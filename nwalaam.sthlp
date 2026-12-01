@@ -1,5 +1,7 @@
 {smcl}
-{* *! version 1.4.1  30nov2026 author: Thomas Grund}{...}
+{* *! version 1.4.2  01dec2026 author: Thomas Grund}{...}
+
+
 {marker topic}
 {title:Title}
 
@@ -316,6 +318,25 @@ trace of the first EE run (coefficients and differences against the iteration) o
 stochastic approximation (default graph name {cmd:nwalaam_trace}; {opt saving()}, {opt export()} and graph options as for {cmd:estat gof}, passed to {helpb graph combine}). Not after {cmd:mple} (r(498)).
 
 
+{marker examples}{...}
+{title:Examples}
+
+{pstd}Who smokes among the 50 pupils of the Glasgow friendship study, given the friendship network:{p_end}
+{phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
+{phang2}{cmd:. generate byte smoker1 = (smoke1 > 1)}{p_end}
+{phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion) mple}{p_end}
+{phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion sender receiver) seed(20261118)}{p_end}
+{phang2}{cmd:. estat mcmcdiag}{p_end}
+{phang2}{cmd:. estat gof, nsim(1000) seed(7)}{p_end}
+{phang2}{cmd:. nwalaam simulate, nsim(100) generate(sim) seed(1)}{p_end}
+
+{pstd}Covariates are not centred by the command, so centre them first:{p_end}
+{phang2}{cmd:. summarize alcohol1}{p_end}
+{phang2}{cmd:. generate double alc_c = alcohol1 - r(mean)}{p_end}
+{phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion sender receiver ego(alc_c)) seed(20261118)}{p_end}
+{phang2}{cmd:. nwalaam bootstrap, reps(200) seed(1)}{p_end}
+
+
 {marker results}{...}
 {title:Stored results}
 
@@ -324,14 +345,6 @@ estimate; missing when it does not exist, for example under perfect separation),
 scalars {cmd:e(N)}, {cmd:e(n_ones)}, {cmd:e(nodes)}, {cmd:e(runs)}, {cmd:e(runs_used)}, {cmd:e(iterations)}, {cmd:e(thin)}, {cmd:e(burnin)},
 {cmd:e(proposals)}, {cmd:e(acceptance)}, {cmd:e(seed)} (EE), {cmd:e(repetitions)}, {cmd:e(sa_converged)}, {cmd:e(saiter)} (SA); matrices {cmd:e(run_diag)}, {cmd:e(trace1)}; macros {cmd:e(cmd)}, {cmd:e(version)}, {cmd:e(depvar)}, {cmd:e(network)}, {cmd:e(effects)},
 {cmd:e(directed)}, {cmd:e(twomode)}, {cmd:e(modeopt)}, {cmd:e(zone)}, {cmd:e(sampler)}, {cmd:e(method)} ({cmd:sa}, {cmd:ee} or {cmd:mple}), {cmd:e(effects_spec)}, {cmd:e(title)}.
-
-
-{marker ref}{...}
-{title:Manual}
-
-{pstd}
-A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.24397901":doi:10.5281/zenodo.24397901}, all versions. Please cite it by that address and report the package version printed by {cmd:nwalaam version}.
-{p_end}
 
 
 {title:References}
@@ -343,5 +356,57 @@ A user manual (PDF in the {cmd:manual} folder of the package source) is archived
 {p 4 8 2}Stivala, A., Gallagher, H. C., Rolls, D. A., Wang, P., Robins, G. L. 2020. Using sampled network data with the autologistic actor attribute model. arXiv:2002.00849.{p_end}
 {p 4 8 2}Stivala, A. 2023. Overcoming near-degeneracy in the autologistic actor attribute model. arXiv:2309.07338.{p_end}
 
+
+{marker plugin}{...}
+{title:Compiled plugin and Mata library}
+
+{pstd}
+{cmd:net install} installs the compiled plugins (macOS, Linux and Windows) and the compiled Mata library of {cmd:nwalaam}.
+
+{pstd}
+{bf:Plugin.} If the plugin of your platform is missing, older than the {cmd:.ado} files or does not work on your computer, compile it there with
+{cmd:nwinstall, buildplugin(nwalaam)}. It fetches the C source, compiles it with the C compiler of your computer (macOS, Linux and Windows) and installs the
+plugin. Restart Stata afterwards. {help nwinstall##buildplugin:nwinstall} says which compiler is needed. The C source also comes with
+{cmd:net get nwalaam, from(https://raw.githubusercontent.com/thomas-u-grund/nwalaam/main)}, which copies it into the current directory, and is in the folder
+{cmd:native/} of the repository at {browse "https://github.com/thomas-u-grund/nwalaam"}.
+
+{pstd}
+{bf:Mata library.} If the Mata library of {cmd:nwalaam} (lnwalaam.mlib) does not load in your Stata, for example with r(3499) because a newer Stata built it,
+build it with your own Stata: {cmd:nwinstall, buildmata(nwalaam)}. Restart Stata afterwards. The library is compiled against the core library, so if the core
+library does not load either, use {cmd:nwinstall, buildmata(all)}. The build clears the data and the Mata objects in memory. See {help nwinstall##buildmata:nwinstall}.
+
+
+{marker manual}{...}
+{title:Manual}
+
+{pstd}
+A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.24397901":doi:10.5281/zenodo.24397901}, all versions. Please cite it by that address and report the package version printed by {cmd:nwalaam version}.
+{p_end}
+
+
+{marker version}{...}
+{marker provenance}{...}
+{title:Version}
+
+{p 8 17 2}
+{cmd:nwalaam version}
+{p_end}
+
+{pstd}
+{cmd:nwalaam version} displays the installed release of {cmd:nwalaam} and stores it in {cmd:r(version)} and {cmd:r(date)}. {cmd:nwversion} lists the core and all installed model packages.
+
+
+{title:Author}
+
+{pstd}
+Thomas U. Grund, RWTH Aachen University{break}
+{browse "https://github.com/thomas-u-grund/nwalaam"}
+
+
+{title:Also see}
+
+{pstd}
+{help nwcommands}, {help nwset}
+
 {hline}
-{pstd}{it:nwalaam version 1.4.1, 30 November 2026}{p_end}{* nwversion}
+{pstd}{it:nwalaam version 1.4.2, 1 December 2026}{p_end}{* nwversion}
