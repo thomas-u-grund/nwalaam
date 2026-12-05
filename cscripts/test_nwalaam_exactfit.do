@@ -163,6 +163,10 @@ predict double pr2 if _n <= 8
 assert missing(pr2) if _n > 8
 assert !missing(pr2) if _n <= 8
 di "PASS 5: predict (pr, xb, if) and e(ll_pseudo)"
+// bootstrap after an exact fit refits by stochastic approximation
+nwalaam y g12, effects(density contagion ego(x)) method(exact)
+nwalaam bootstrap, reps(20) seed(2) nodots
+assert e(method) == "exact"
 // 6. estat ic after the pseudo-likelihood fit and after SA uses the pseudo-likelihood and says so
 nwalaam y g12, effects(density contagion ego(x)) mple
 estat ic

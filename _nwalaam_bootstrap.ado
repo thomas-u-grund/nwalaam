@@ -24,7 +24,11 @@ program _nwalaam_bootstrap, rclass
 		}
 	}
 	local method = lower(trim(`"`method'"'))
-	if "`method'" == "" local method "`e(method)'"
+	if "`method'" == "" {
+		local method "`e(method)'"
+		// the bootstrap refits with a simulation method: after an exact or Bayesian fit it uses stochastic approximation
+		if inlist("`method'", "exact", "bayes") local method "sa"
+	}
 	if !inlist("`method'", "sa", "ee", "mple") {
 		di as error "method() must be sa, ee or mple"
 		error 198
@@ -180,8 +184,8 @@ capture program drop _nwalaam_bs_run
 program _nwalaam_bs_run, rclass
 	syntax, REPS(integer) METHod(string) THREADS(integer) [BURNin(string) INTERval(string)] SAITER(integer) RUNS(integer) ITERATIONS(integer) ///
 		THIN(integer) FITBURNin(integer) PROPOSALS(integer) LRATE(real) TH(name) EST(name) DEPVAR(string) NETNAME(string) EFFECTS(string) ///
-		MODE(string) [ZONE(string) SAMPLER(string) NODOTS SILENT]
-	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`e(cutoff)')
+		MODE(string) [ZONE(string) SAMPLER(string) CUTOFF(string) NODOTS SILENT]
+	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`cutoff')
 	local P : word count `__names'
 	if colsof(`th') != `P' {
 		di as error "the effects of the fit (`P') do not match the coefficients; refit the model"
