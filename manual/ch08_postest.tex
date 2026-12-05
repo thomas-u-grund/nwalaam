@@ -79,17 +79,21 @@ The example uses 40 refits to keep the run short; 4 of them failed and 2 of the 
 \texttt{e(b)}, \texttt{e(V)} & The coefficients and their covariance matrix. \\
 \texttt{e(obs\_stats)} & The observed statistics. \\
 \texttt{e(b\_mple)} & The pseudo-likelihood estimate (missing when it does not exist). \\
+\texttt{e(draws)} & \texttt{method(bayes)}: the kept draws, one row each. \\
 \texttt{e(b\_start)} & The starting values. \\
 \texttt{e(tratio)}, \texttt{e(diag)} & The convergence statistics and the diagnostics. \\
 \texttt{e(run\_diag)}, \texttt{e(trace1)} & Per-run diagnostics, and the trace of the first run (equilibrium expectation). \\
 \multicolumn{2}{@{}l}{\textbf{Scalars}} \\
 \texttt{e(N)}, \texttt{e(n\_ones)}, \texttt{e(nodes)} & Actors with a non-missing outcome, with the outcome, and nodes of the network (both levels in a two-mode network). \\
+\texttt{e(ll\_pseudo)}, \texttt{e(ll)}, \texttt{e(ll\_0)}, \texttt{e(df\_m)} & The log pseudo-likelihood (every method); the exact log likelihood, that of the null model and the number of coefficients (\texttt{method(exact)}). \\
+\texttt{e(priorvar)}, \texttt{e(bayesiter)}, \texttt{e(bayesburn)}, \texttt{e(bayesthin)}, \texttt{e(simsteps)} & \texttt{method(bayes)}: prior variance, iterations kept, burn-in, thinning, proposals per auxiliary draw. \\
 \texttt{e(runs)}, \texttt{e(runs\_used)}, \texttt{e(iterations)}, \texttt{e(thin)}, \texttt{e(burnin)}, \texttt{e(proposals)}, \texttt{e(acceptance)}, \texttt{e(seed)} & Equilibrium expectation: the settings, the runs used and the acceptance rate. \\
 \texttt{e(repetitions)}, \texttt{e(sa\_converged)}, \texttt{e(saiter)} & Stochastic approximation: the repetitions made, whether the criterion was reached, and the iterations per phase. \\
 \multicolumn{2}{@{}l}{\textbf{Macros}} \\
 \texttt{e(cmd)}, \texttt{e(version)}, \texttt{e(title)} & \texttt{nwalaam}, the version, the title. \\
 \texttt{e(depvar)}, \texttt{e(network)}, \texttt{e(effects)}, \texttt{e(effects\_spec)} & The outcome, the network, the names of the effects and the effects as specified. \\
-\texttt{e(method)} & \texttt{sa}, \texttt{ee} or \texttt{mple}. \\
+\texttt{e(method)} & \texttt{sa}, \texttt{ee}, \texttt{exact}, \texttt{bayes} or \texttt{mple}. \\
+\texttt{e(cutoff)} & The \opt{cutoff()} of a valued network (empty: not 0). \\
 \texttt{e(directed)}, \texttt{e(twomode)}, \texttt{e(modeopt)}, \texttt{e(zone)}, \texttt{e(sampler)} & Properties of the data and the sampler. \\
 \bottomrule
 \end{longtable}

@@ -20,7 +20,7 @@ nwalaam version
 \begin{longtable}{@{}p{0.31\textwidth}p{0.65\textwidth}@{}}
 \toprule Option & Meaning \\ \midrule \endhead
 \opt{effects(list)} & The effects of the model (required), separated by blanks; those with an argument are written with it in parentheses (Chapter~\ref{ch:effects}). \\
-\opt{method(sa|ee)} & The estimator: \opt{sa}, stochastic approximation (maximum likelihood; the default), or \opt{ee}, the equilibrium-expectation update of \alaamee{} (Chapter~\ref{ch:estimation}). \\
+\opt{method(sa|ee|exact|bayes)} & The estimator: \opt{sa}, stochastic approximation (maximum likelihood; the default), \opt{ee}, the equilibrium-expectation update of \alaamee{}, \opt{exact}, the exact maximum likelihood on small networks (Section~\ref{sec:exact}), or \opt{bayes}, Bayesian estimation (Section~\ref{sec:bayes}); Chapter~\ref{ch:estimation}. \\
 \opt{mple} & The maximum pseudo-likelihood estimate only: a logit of the outcome on the change statistics. No sampling; standard errors are too small (Section~\ref{sec:mple}). \\
 \opt{saiter(\#)} & Stochastic approximation: iterations of each phase; default 500. \\
 \opt{proposals(\#)} & Stochastic approximation: proposals per iteration; default 1000. \\
@@ -30,6 +30,9 @@ nwalaam version
 \opt{sampler(zoo)} & The zero-or-one sampler for rare (or very common) outcomes; default: the toggle sampler (Section~\ref{sec:samplers}). \\
 \opt{runs(\#)} & \opt{method(ee)}: the number of independent runs; default 30. \\
 \opt{threads(\#)} & \opt{method(ee)}: the number of threads that execute the independent runs; default: one per core of the computer, at most one per run. The result does not depend on it (Section~\ref{sec:threads}). \\
+\opt{exactmax(\#)} & \opt{method(exact)}: the largest number of actors that is enumerated (2 to 24); default 20. \\
+\opt{priorvar(\#)}, \opt{bayesiter(\#)}, \opt{bayesburn(\#)}, \opt{bayesthin(\#)}, \opt{simsteps(\#)} & \opt{method(bayes)}: prior variance (default 100), iterations kept (5000), burn-in (2000), thinning (1) and proposals of the sampler per auxiliary draw (the larger of 1000 and 50 times the actors). \\
+\opt{cutoff(\#)} & Valued network: a tie where the value is at least \#; default: where the value is not 0. \\
 \opt{iterations(\#)} & \opt{method(ee)}: iterations of every run; default 50,000. \\
 \opt{thin(\#)} & \opt{method(ee)}: every \#th iteration is stored; default 100. \\
 \opt{burnin(\#)} & \opt{method(ee)}: iterations discarded at the start of every run; default 1,000. \\

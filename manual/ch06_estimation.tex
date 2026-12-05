@@ -24,6 +24,18 @@ Stochastic approximation, \opt{mple}, \texttt{nwalaam simulate} and \texttt{esta
 \showlog{karate_mple}
 \texttt{e(b\_mple)} holds the pseudo-likelihood estimate that the other estimators compute for their starting values; it is missing when it does not exist.
 
+\section{Exact maximum likelihood}\label{sec:exact}
+
+On a network of at most \opt{exactmax(\#)} actors (default 20, at most 24) \opt{method(exact)} enumerates all $2^n$ outcome vectors, computes the log partition function, the expected statistics and their covariance exactly, and maximises the likelihood by Newton-Raphson. The standard errors are those of the inverse Fisher information. The outcome must have no missing values and \opt{zone()} is not allowed. \texttt{e(ll)} is the exact log likelihood, \texttt{e(ll\_0)} that of the model with all coefficients 0, so \texttt{lrtest} compares nested models on small networks, and \texttt{estat ic} reports AIC and BIC from the exact likelihood. After the other methods \texttt{estat ic} uses the log pseudo-likelihood \texttt{e(ll\_pseudo)}, which is stored after every fit; it is an approximation, so compare models of the same outcome and network only.
+
+\section{Bayesian estimation}\label{sec:bayes}
+
+\opt{method(bayes)} draws from the posterior of the coefficients with the exchange algorithm, in which the unknown normalising constant of the model cancels: a proposed coefficient vector is compared with the current one through the statistics of an outcome vector simulated at the proposal (\opt{simsteps(\#)} proposals of the sampler, started from the observed outcome). The prior is normal with mean 0 and variance \opt{priorvar(\#)} (default 100) for every coefficient; the proposal is a random walk whose covariance is adapted during the burn-in (\opt{bayesburn(\#)}); \opt{bayesiter(\#)} iterations are kept. The output gives the posterior mean, standard deviation, the batch-means Monte Carlo standard error of the mean, the median and the credible interval. \texttt{e(b)} is the posterior mean, \texttt{e(V)} the posterior covariance and \texttt{e(draws)} the draws. On small networks the posterior was checked against the exact posterior computed from the enumerated likelihood. As with every MCMC method, inspect the draws and the acceptance rate (\texttt{e(acceptance)}; about 0.1 to 0.4 is usual).
+
+\section{Predicted probabilities}\label{sec:predict}
+
+\texttt{predict} \emph{newvar} stores, for every actor, the probability that the actor has the outcome given the outcomes of all other actors (\opt{pr}, the default), or the log odds (\opt{xb}): the inverse logit of the sum of the coefficients times the change statistics of the actor.
+
 \section{Accuracy of the estimators}\label{sec:accuracy}
 
 On a small network the exact maximum likelihood estimate can be computed by enumerating all $2^n$ outcome vectors, so the estimators can be checked against it. For the karate club ($n=34$) this was done by enumerating all $2^{34}$ vectors, tabulating the three statistics (the number of different values of density, activity and contagion is small) and solving the likelihood equation with Newton's method. Table~\ref{tab:accuracy} compares the exact estimate with the estimators.

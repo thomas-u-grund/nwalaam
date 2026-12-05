@@ -4,11 +4,11 @@
 
 \begin{itemize}[nosep]
   \item \textbf{Continuous and categorical outcomes.} The outcome is binary.
-  \item \textbf{Valued ties.} A valued network is used as binary: a tie where the value is not 0.
+  \item \textbf{Valued ties.} A valued network is used as binary: a tie where the value is not 0, or, with \opt{cutoff(\#)}, where the value is at least the cutoff. The statistics do not use the values.
   \item \textbf{Several waves.} An ALAAM describes one observation of the network and the outcome. For networks and outcomes observed over time, use a stochastic actor-oriented model (\texttt{nwsaom}).
   \item \textbf{Several outcomes or several networks at once.} One outcome and one main network per model; a second network enters through \opt{settinghomophily()}.
   \item \textbf{Causal claims.} The model describes the distribution of the outcome over the network; it does not separate influence from selection (Chapter~\ref{ch:model}).
-  \item \textbf{Model selection, exact likelihood.} \texttt{nwalaam bootstrap} gives model-based standard deviations, bias and percentile intervals (Section~\ref{sec:bootstrap}), but there is no information criterion and no option for the exact likelihood.
+  \item \textbf{Model selection.} \opt{method(exact)} gives the exact likelihood only for networks of at most 24 actors (Section~\ref{sec:exact}); for larger networks \texttt{estat ic} uses the log pseudo-likelihood, which is approximate. \texttt{nwalaam bootstrap} gives model-based standard deviations, bias and percentile intervals (Section~\ref{sec:bootstrap}).
   \item \textbf{Missing network ties.} Missing ties are not modelled.
 \end{itemize}
 
