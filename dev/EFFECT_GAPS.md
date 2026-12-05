@@ -26,9 +26,10 @@ algorithm), `cutoff()` for valued ties. Checked against independent enumerations
 - **Continuous or categorical outcome.** Neither ALAAMEE nor MPNet has statistics for them (both are binary-outcome programs);
   there is nothing to match, and a made-up model would be unchecked. A categorical outcome with K levels is not K-1 binary ALAAMs
   (the conditional distribution is multinomial). Needs a published specification first.
-- **Several outcomes in one model (multivariate ALAAM).** Realisable as one ALAAM on a stacked network: R copies of the actors
+- **Several outcomes in one model (multivariate ALAAM).** NOW AVAILABLE as `nwalaam multi` (added 2026-12-05); see its help. Realised as one ALAAM on a stacked network: R copies of the actors
   (block-diagonal network), one setting network linking the copies of the same actor (co-occurrence of outcomes), one linking the
   copy of an actor to the copies of its neighbours (cross-contagion), outcome-specific densities through indicator covariates
-  (`ego()`), and `settinghomophily()` on the block of one outcome for outcome-specific contagion. See the section below.
+  (`ego()`), and `settinghomophily()` on the block of one outcome for outcome-specific contagion.
+  Not reproduced: outcome-specific coefficients for effects other than the listed ones, directed and two-mode networks, post-estimation (predict, simulate, gof).
 - **Several (multilevel) networks.** MPNet only. Not available.
 - **Bayes: other priors, several chains.** One normal prior; run `nwalaam` with different `seed()` for several chains.

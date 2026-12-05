@@ -20,6 +20,9 @@
 {cmd:nwalaam}  [{cmd:,} {opt ci} {opt noci} {opt level(#)} {it:display_options}]  (replay after a fit)
 
 {p 8 16 2}
+{cmd:nwalaam multi} {it:outcome1 outcome2} [{it:outcome3} ...] [{it:netname}]{cmd:,} [{opth effects(string)} {opt specific(list)} {opt cross(list)} {it:options}]
+
+{p 8 16 2}
 {cmd:predict} {it:newvar} [{it:if}] [{it:in}] [{cmd:,} {opt pr} {opt xb}]  (after a fit)
 
 {p 8 16 2}
@@ -289,6 +292,26 @@ the sum of the coefficients times the change statistics; {cmd:xb} stores the log
 {pstd}
 {cmd:estat ic} shows Akaike's and the Bayesian information criterion. After {cmd:method(exact)} they use the exact log likelihood. After the other methods they use the log pseudo-likelihood, which is an approximation:
 compare models of the same outcome and network only, and prefer {cmd:method(exact)} on small networks. {opt n(#)} sets the number of observations in the BIC (default: the number of actors).
+
+{marker multi}{...}
+{title:nwalaam multi: several outcomes}
+
+{pstd}
+{cmd:nwalaam multi} {it:y1 y2 ...} {it:netname} fits one model for two or more binary outcomes of the same actors on the same undirected one-mode network (a multivariate ALAAM: an ALAAM with
+several outcome nodes for every actor, as noted by Stivala, Wang and Lomi 2024). The model is fitted as one ALAAM on a stacked network that contains a copy of every actor for each outcome and
+repeats the network within each copy; the dataset needs one row per actor, in the order of the network. The options of {cmd:nwalaam} (method, seed, ...) are passed on.
+
+{p2colset 9 33 35 2}{...}
+{p2col :{opt effects(list)}}effects with one coefficient for all outcomes (any effect of the undirected list that does not need a second node set; the statistic is the sum over the outcomes). {cmd:density} is not allowed there{p_end}
+{p2col :{opt specific(list)}}effects with a coefficient for each outcome: {cmd:contagion}, {cmd:activity}, {cmd:twostar}, {cmd:threestar} and {cmd:ego(}{it:varname}{cmd:)}{p_end}
+{p2col :{opt cross(list)}}{cmd:cooccur}: pairs of outcomes of the same actor that are both 1; {cmd:crosscontagion}: ties between an actor with outcome r and a neighbour with another outcome s, both 1 (a pair of actor-outcome nodes is counted once){p_end}
+{p2colreset}{...}
+
+{pstd}
+Every outcome has its own density (shown as {cmd:density} for each outcome). Without {cmd:cross()} the outcomes are independent given the effects, so that the model is a set of
+univariate models whose coefficients may be shared. The results are shown by outcome; {cmd:e(outcomes)} lists the outcomes. {cmd:predict}, {cmd:nwalaam simulate}, {cmd:nwalaam bootstrap}
+and {cmd:estat gof} need the stacked data and are not available afterwards; {cmd:estat ic} and {cmd:estat mcmcdiag} are. Exact estimation ({cmd:method(exact)}) enumerates 2^(outcomes x actors) vectors, so it fits only very small problems.
+Undirected one-mode networks only.
 
 {marker display}{...}
 {title:Display}

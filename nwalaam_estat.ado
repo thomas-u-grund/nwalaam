@@ -9,6 +9,10 @@ program nwalaam_estat, rclass
 	local subcmd = lower(trim("`subcmd'"))
 	if "`e(cmd)'" != "nwalaam" error 301
 	if "`subcmd'" == "gof" {
+		if "`e(multi)'" != "" {
+			di as error "{p 0 0 2}estat gof is not available after {bf:nwalaam multi}: the model was fitted on a stacked network that is not kept.{p_end}"
+			exit 198
+		}
 		_nwalaam_gof `rest'
 		return add
 	}
@@ -357,12 +361,13 @@ program _nwalaam_ic, rclass
 	di as text "{hline 13}{c TT}{hline 63}"
 	di as text %12s "Model" " {c |}" %10s "N" %12s "ll(null)" %12s "ll(model)" %6s "df" %11s "AIC" %11s "BIC"
 	di as text "{hline 13}{c +}{hline 63}"
-	di as text %12s abbrev("`e(depvar)'", 12) " {c |}" as result %10.0f `nobs' %12.3f `ll0' %12.3f `ll' %6.0f `k' %11.3f `aic' %11.3f `bic'
+	di as text %12s abbrev("`: word 1 of `e(depvar)''" + cond(wordcount("`e(depvar)'") > 1, "+", ""), 12) " {c |}" as result %10.0f `nobs' %12.3f `ll0' %12.3f `ll' %6.0f `k' %11.3f `aic' %11.3f `bic'
 	di as text "{hline 13}{c BT}{hline 63}"
 	if "`e(method)'" != "exact" di as text "{p 0 6 2}Note: based on the log pseudo-likelihood; the criteria are approximate. {bf:method(exact)} gives the exact log likelihood on small networks.{p_end}"
 	tempname S
 	matrix `S' = (`nobs', `ll0', `ll', `k', `aic', `bic')
 	matrix colnames `S' = N ll0 ll df AIC BIC
-	matrix rownames `S' = `e(depvar)'
+	local __rn : word 1 of `e(depvar)'
+	matrix rownames `S' = `__rn'
 	return matrix S = `S'
 end

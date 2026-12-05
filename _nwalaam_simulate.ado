@@ -14,6 +14,10 @@ program _nwalaam_simulate, rclass
 			error 301
 		}
 		local usefit = 1
+		if "`e(multi)'" != "" {
+		di as error "{p 0 0 2}this is not available after {bf:nwalaam multi}: the model was fitted on a stacked network that is not kept. Refit each outcome with {bf:nwalaam} for simulation, goodness of fit, bootstrap or predictions.{p_end}"
+				exit 198
+		}
 		gettoken depvar netname : args
 		local depvar `"`e(depvar)'"'
 		local netname `"`e(network)'"'

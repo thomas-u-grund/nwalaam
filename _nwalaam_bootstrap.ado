@@ -70,6 +70,10 @@ program _nwalaam_bootstrap, rclass
 		error 198
 	}
 	_nwalaam_libcheck
+	if "`e(multi)'" != "" {
+		di as error "{p 0 0 2}this is not available after {bf:nwalaam multi}: the model was fitted on a stacked network that is not kept. Refit each outcome with {bf:nwalaam} for simulation, goodness of fit, bootstrap or predictions.{p_end}"
+		error 198
+	}
 	tempname TH SE0 S0 B V DG RUNS TRC EST
 	matrix `TH' = e(b)
 	matrix `SE0' = vecdiag(e(V))

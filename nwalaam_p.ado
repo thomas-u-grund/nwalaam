@@ -6,6 +6,14 @@ program nwalaam_p
 	version 14
 	syntax newvarname [if] [in] [, PR XB]
 	if "`e(cmd)'" != "nwalaam" error 301
+	if "`e(multi)'" != "" {
+		di as error "{p 0 0 2}this is not available after {bf:nwalaam multi}: the model was fitted on a stacked network that is not kept. Refit each outcome with {bf:nwalaam} for simulation, goodness of fit, bootstrap or predictions.{p_end}"
+		exit 198
+	}
+	if "`e(multi)'" != "" {
+		di as error "{p 0 0 2}this is not available after {bf:nwalaam multi}: the model was fitted on a stacked network that is not kept. Refit each outcome with {bf:nwalaam} for simulation, goodness of fit, bootstrap or predictions.{p_end}"
+		exit 198
+	}
 	if "`pr'" != "" & "`xb'" != "" {
 		di as error "only one of pr and xb is allowed"
 		exit 198

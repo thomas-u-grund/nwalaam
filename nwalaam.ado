@@ -19,6 +19,10 @@ program nwalaam, eclass
 		_nwalaam_simulate `__rest'
 		exit
 	}
+	if `"`__w1'"' == "multi" {
+		_nwalaam_multi `__rest'
+		exit
+	}
 	if `"`__w1'"' == "bootstrap" {
 		_nwalaam_bootstrap `__rest'
 		exit

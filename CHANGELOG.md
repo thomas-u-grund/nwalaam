@@ -10,6 +10,7 @@ project uses [Semantic Versioning](https://semver.org/).
 - **`method(bayes)`**: Bayesian estimation by the exchange algorithm (normal prior with `priorvar()`, adaptive random-walk proposal, `bayesiter()`, `bayesburn()`, `bayesthin()`, `simsteps()`); posterior mean, standard deviation, batch-means Monte Carlo standard error, median and credible interval; `e(draws)` holds the draws.
 - **`predict`** after a fit: `pr` (probability of the outcome given all other actors, the default) and `xb` (log odds).
 - **`estat ic`**: AIC and BIC (exact log likelihood after `method(exact)`, log pseudo-likelihood otherwise; the output says which). `e(ll_pseudo)` is stored after every method.
+- **`nwalaam multi`**: several outcomes on one undirected network in one model (multivariate ALAAM, fitted as one ALAAM on a stacked network): shared effects, outcome-specific density, contagion, activity, stars and covariate effects, `cooccur` (outcomes of the same actor) and `crosscontagion`. Test `test_nwalaam_multi` against an independent enumeration of the bivariate model.
 - **`cutoff(#)`**: a valued network is used as the network of ties with value at least `#` (default: value not 0, as before).
 - Tests `test_nwalaam_exactfit`, `test_nwalaam_bayes`, `test_nwalaam_cutoff`: exact fit, log likelihood, `estat ic` and `predict` against an independent enumeration; Bayes posterior against the exact posterior (quadrature and grid); cutoff against a hand-dichotomised network.
 
