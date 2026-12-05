@@ -26,9 +26,7 @@ The default estimator is stochastic approximation: it reproduces the exact maxim
 by enumeration (the karate club), while the equilibrium-expectation update of ALAAMEE stops at slightly different estimates; see
 `help nwalaam` and `CHANGELOG.md`. Examples on the Glasgow and Lazega data are in `examples/`.
 
-Status: version 0.3.0, not released; a local repository without a remote. Tested on macOS with Stata 17. Linux and Windows plugins are
-built by `.github/workflows/build-plugins.yml` when the repository is published; until then they are not tested. See `help nwalaam`,
-`CHANGELOG.md`, `NOTICE.md` and `RELEASING.md`.
+Status: released (see the version above and `CHANGELOG.md`). Tested on macOS (Stata 17 and 18) and Windows; the Linux and Windows plugins are built by `.github/workflows/build-plugins.yml`. See `help nwalaam`, `CHANGELOG.md`, `NOTICE.md` and `RELEASING.md`.
 
 ## Manual
 
