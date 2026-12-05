@@ -35,6 +35,12 @@ capture mata: mata drop alaam_acf1()
 capture mata: mata drop alaam_append()
 capture mata: mata drop AlaamSim()
 capture mata: mata drop AlaamSA()
+capture mata: mata drop AlaamBayes()
+capture mata: mata drop AlaamExact()
+capture mata: mata drop AlaamProb()
+capture mata: mata drop AlaamLinPred()
+capture mata: mata drop AlaamPseudoLL()
+capture mata: mata drop alaam_quantile()
 capture mata: mata drop AlaamGofTable()
 capture mata: mata drop AlaamDiagTable()
 capture mata: mata drop AlaamGofStats()
@@ -658,6 +664,111 @@ void AlaamExact(real matrix adj, real scalar directed, real colvector y, real ro
 	st_matrix(mV, invsym(Cv))
 	st_matrix(mdiag, dg)
 	st_numscalar(mll, ll)
+}
+
+
+// the p-quantile (0 < p < 1) of the column vector x (linear interpolation of the order statistics)
+real scalar alaam_quantile(real colvector x, real scalar p)
+{
+	real colvector s
+	real scalar h, lo
+
+	s = sort(x, 1)
+	h = (rows(s) - 1) * p + 1
+	lo = floor(h)
+	if (lo >= rows(s)) return(s[rows(s)])
+	return(s[lo] + (h - lo) * (s[lo + 1] - s[lo]))
+}
+
+/*
+	Bayesian estimation by the exchange algorithm (Murray, Ghahramani and MacKay 2006; Caimo and Friel 2011 for exponential random
+	graphs): the proposal theta' is accepted with the probability min(1, prior ratio * exp((theta' - theta) * (z(y) - z(y*)))) where y*
+	is an outcome vector drawn at theta' (here: simsteps() proposals of the plugin's sampler from the observed outcome), so that the
+	intractable normalising constant cancels. The prior is normal with mean 0 and variance priorvar for every coefficient. The proposal
+	is a normal random walk whose covariance is adapted during the burn-in (Haario et al. 2001), started from the covariance of the
+	statistics simulated at the Algorithm S estimate. Posts: mean (mb), covariance (mV), the kept draws (mdraws, rows = draws), a P x 5
+	table (mean, sd, mcse, lower, upper limit) (mdiag) and the acceptance rate (st_numscalar macc).
+*/
+void AlaamBayes(real matrix adj, real scalar directed, real colvector y, real rowvector et, real rowvector ep, real rowvector ec,
+		real matrix cov, real scalar priorvar, real scalar iters, real scalar burn, real scalar thin, real scalar simsteps,
+		real scalar seed, real scalar level, string scalar mstart, string scalar mb, string scalar mV, string scalar mdraws,
+		string scalar mdiag, string scalar mcri, string scalar macc)
+{
+	class AlaamNat scalar N
+	real scalar conv
+	real matrix Dl, Cri
+	real scalar n, P, it, tot, acc, lalpha, k, bs, nb, a, nbat, j
+	real matrix Sim, Sig, Ch, Cs, Dr, Tr, Out
+	real colvector bm, ok
+	real rowvector zobs, theta, thp, zs, theta0, mn
+	string scalar Ls
+
+	n = rows(adj)
+	P = cols(et)
+	N.open()
+	N.setup(adj, directed, y, et, ep, ec, cov)
+	Ls = strofreal(N.L, "%18.0f")
+	zobs = AlaamStats(N, P)
+	Dl = AlaamDeltas(N, n, P)
+	theta0 = st_matrix(mstart)
+	if (hasmissing(theta0)) theta0 = N.call("12 " + Ls + " " + strofreal(seed, "%18.0f") + " 100 1000", P)'
+	if (hasmissing(theta0)) theta0 = J(1, P, 0)
+	// initial proposal covariance: inverse of the covariance of the statistics simulated at the start value
+	Sim = rowshape(N.call("31 " + Ls + " " + strofreal(seed + 1, "%18.0f") + " 400 " + strofreal(simsteps, "%18.0f") + " " +
+		strofreal(simsteps, "%18.0f") + " " + invtokens(strofreal(theta0, "%25.17g")), 400 * P)', 400)
+	Cs = variance(Sim)
+	if (rank(Cs) < P) Sig = I(P) * 0.01
+	else Sig = 2.38^2 / P * invsym(Cs)
+	rseed(seed)
+	tot = burn + iters
+	theta = theta0
+	Tr = J(tot, P, .)
+	acc = 0
+	for (it = 1; it <= tot; it++) {
+		Ch = cholesky(Sig + 1e-10 * I(P))
+		thp = theta + (Ch * rnormal(P, 1, 0, 1))'
+		zs = N.call("31 " + Ls + " " + strofreal(seed + 1000 + it, "%18.0f") + " 1 " + strofreal(simsteps, "%18.0f") + " 1 " +
+			invtokens(strofreal(thp, "%25.17g")), P)'
+		lalpha = -0.5 * (sum(thp:^2) - sum(theta:^2)) / priorvar + (thp - theta) * (zobs - zs)'
+		if (ln(runiform(1, 1)) < lalpha) {
+			theta = thp
+			if (it > burn) acc++
+		}
+		Tr[it, .] = theta
+		if (it <= burn & mod(it, 100) == 0 & it >= 200) {
+			Cs = variance(Tr[ceil(it / 2)..it, .])
+			if (rank(Cs) == P) Sig = 2.38^2 / P * Cs
+		}
+	}
+	Dr = Tr[(burn + 1)..tot, .]
+	if (thin > 1) Dr = Dr[selectindex(mod((1::rows(Dr)), thin) :== 0), .]
+	mn = mean(Dr)
+	a = (1 - level / 100) / 2
+	nb = rows(Dr)
+	bs = floor(sqrt(nb))
+	Out = J(P, 7, .)
+	Out[., 1] = zobs'
+	ok = selectindex((y :< .) :& !alaam_fixed(n))
+	Out[., 2] = alaam_logit(Dl[ok, .], y[ok], conv)'
+	Cri = J(P, 2, .)
+	for (k = 1; k <= P; k++) {
+		nbat = floor(nb / bs)
+		bm = J(nbat, 1, .)
+		for (j = 1; j <= nbat; j++) bm[j] = mean(Dr[((j - 1) * bs + 1)..(j * bs), k])
+		Out[k, 3] = theta0[k]
+		Out[k, 4] = mn[k]
+		Out[k, 5] = sqrt(variance(Dr[., k]))
+		Out[k, 7] = sqrt(variance(bm) / nbat)
+		Cri[k, 1] = alaam_quantile(Dr[., k], a)
+		Cri[k, 2] = alaam_quantile(Dr[., k], 1 - a)
+	}
+	st_matrix(mb, mn)
+	st_matrix(mV, variance(Dr))
+	st_matrix(mdraws, Dr)
+	st_matrix(mdiag, Out)
+	st_matrix(mcri, Cri)
+	st_numscalar(macc, acc / iters)
+	N.close()
 }
 
 

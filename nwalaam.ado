@@ -32,7 +32,7 @@ program nwalaam, eclass
 		}
 	}
 	syntax [anything(name=args)] [, EFFects(string) MPLE METHod(string) SAITer(integer 500) RUNs(integer 30) ITERations(integer 50000) THIN(integer 100) ///
-		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) EXACTMax(integer 20) *]
+		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) EXACTMax(integer 20) PRIORVar(real 100) BAYESIter(integer 5000) BAYESBurn(integer 2000) BAYESThin(integer 1) SIMSteps(integer 0) *]
 	local __tabopts `"`options'"'
 	local method = lower(trim(`"`method'"'))
 	if "`mple'" != "" & "`method'" != "" & "`method'" != "mple" {
@@ -42,8 +42,8 @@ program nwalaam, eclass
 	if "`method'" == "" local method "sa"
 	if "`mple'" != "" local method "mple"
 	if "`method'" == "mple" local mple "mple"
-	if !inlist("`method'", "ee", "sa", "mple", "exact") {
-		di as error "method() must be sa (stochastic approximation, the default), ee (equilibrium expectation) or exact (exact maximum likelihood, small networks)"
+	if !inlist("`method'", "ee", "sa", "mple", "exact", "bayes") {
+		di as error "method() must be sa (stochastic approximation, the default), ee (equilibrium expectation), exact (exact maximum likelihood, small networks) or bayes (Bayesian, exchange algorithm)"
 		error 198
 	}
 	if `saiter' < 20 {
@@ -60,6 +60,10 @@ program nwalaam, eclass
 	}
 	if `runs' < 1 | `iterations' < 100 | `thin' < 1 | `burnin' < 0 | `proposals' < 1 | `lrate' <= 0 {
 		di as error "{p 0 0 2}runs() and proposals() must be at least 1, iterations() at least 100, thin() at least 1, burnin() not negative, lrate() positive.{p_end}"
+		error 198
+	}
+	if `priorvar' <= 0 | `bayesiter' < 100 | `bayesburn' < 0 | `bayesthin' < 1 | `simsteps' < 0 {
+		di as error "{p 0 0 2}priorvar() must be positive, bayesiter() at least 100, bayesburn() not negative, bayesthin() at least 1, simsteps() not negative.{p_end}"
 		error 198
 	}
 	if `exactmax' < 2 | `exactmax' > 24 {
@@ -134,7 +138,22 @@ program nwalaam, eclass
 		}
 		local __ll = scalar(`__LL')
 	}
-	if "`method'" != "exact" capture noisily mata: AlaamFit(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, ///
+	if "`method'" == "bayes" {
+		if "`zone'" != "" {
+			di as error "{p 0 0 2}method(bayes) does not work with zone() (snowball samples).{p_end}"
+			error 198
+		}
+		if `simsteps' == 0 local simsteps = max(1000, 50 * `nodes')
+		tempname __ACC __DRAWS BDG
+		capture noisily mata: AlaamBayes(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, ///
+			`priorvar', `bayesiter', `bayesburn', `bayesthin', `simsteps', `__seed', c("level"), "`__S0'", "`B'", "`V'", "`__DRAWS'", "`DG'", "`BDG'", "`__ACC'")
+		local __rc = _rc
+		if `__rc' {
+			capture mata: mata drop __nwalaam_*
+			exit `__rc'
+		}
+	}
+	if !inlist("`method'", "exact", "bayes") capture noisily mata: AlaamFit(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, ///
 		`=("`mple'" != "")', `runs', `iterations', `thin', `burnin', `proposals', `lrate', `__seed', `__seed' + 17, "`__S0'", "`B'", "`V'", "`DG'", "`RUNS'", "`TRC'", `=("`method'" == "sa")', `saiter', `threads')
 	local __rc = _rc
 	local __pll = .
@@ -184,7 +203,7 @@ program nwalaam, eclass
 	ereturn local samplerarg "`sampler'"
 	ereturn local twomode = cond(`__two', "twomode", "onemode")
 	ereturn local method = cond("`mple'" != "", "mple", "`method'")
-	ereturn local title = cond("`mple'" != "", "Autologistic actor attribute model (maximum pseudo-likelihood)", cond("`method'" == "exact", "Autologistic actor attribute model (exact maximum likelihood)", cond("`method'" == "sa", "Autologistic actor attribute model (stochastic approximation)", "Autologistic actor attribute model (equilibrium expectation)")))
+	ereturn local title = cond("`mple'" != "", "Autologistic actor attribute model (maximum pseudo-likelihood)", cond("`method'" == "bayes", "Autologistic actor attribute model (Bayesian, exchange algorithm; posterior mean)", cond("`method'" == "exact", "Autologistic actor attribute model (exact maximum likelihood)", cond("`method'" == "sa", "Autologistic actor attribute model (stochastic approximation)", "Autologistic actor attribute model (equilibrium expectation)"))))
 	ereturn scalar N = `__ny'
 	if "`method'" == "exact" {
 		ereturn scalar ll = `__ll'
@@ -208,6 +227,18 @@ program nwalaam, eclass
 		ereturn scalar sa_converged = `sa_converged'
 		ereturn scalar proposals = `proposals'
 		ereturn scalar saiter = `saiter'
+		ereturn scalar seed = `__seed'
+	}
+	else if "`method'" == "bayes" {
+		ereturn matrix cri_table = `BDG'
+		ereturn matrix draws = `__DRAWS'
+		ereturn scalar acceptance = scalar(`__ACC')
+		ereturn scalar priorvar = `priorvar'
+		ereturn scalar bayesiter = `bayesiter'
+		ereturn scalar bayesburn = `bayesburn'
+		ereturn scalar bayesthin = `bayesthin'
+		ereturn scalar simsteps = `simsteps'
+		ereturn scalar proposals = `simsteps'
 		ereturn scalar seed = `__seed'
 	}
 	else if "`method'" == "ee" {
@@ -236,9 +267,14 @@ program _nwalaam_display
 	di as text "Outcome: " as result "`e(depvar)'" as text " (" as result e(n_ones) as text " of " as result e(N) as text ")" _col(48) as text "Network: " as result "`e(network)'"
 	if "`e(method)'" == "sa" di as text "SA repetitions: " as result e(repetitions) as text " (converged: " as result cond(e(sa_converged), "yes", "no") as text ")" _col(48) as text "Proposals per iteration: " as result e(proposals)
 	if "`e(method)'" == "exact" di as text "Log likelihood: " as result %10.4f e(ll) as text _col(48) "Enumerated outcome vectors: " as result 2^e(N)
+	if "`e(method)'" == "bayes" di as text "Draws kept: " as result rowsof(e(draws)) as text " (burn-in " as result e(bayesburn) as text ", thin " as result e(bayesthin) as text ")" _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
 	if "`e(method)'" == "ee" di as text "EE runs used: " as result e(runs_used) as text " of " as result e(runs) _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
 	di as text "{hline 70}"
 	_nwalaam_tabopts __t, `options'
+	if "`e(method)'" == "bayes" {
+		_nwalaam_bayestable, `__t'
+		exit
+	}
 	ereturn display, `__t'
 	if inlist("`e(method)'", "ee", "sa") {
 		local __thr = cond("`e(method)'" == "sa", 0.1, 0.3)
@@ -293,4 +329,34 @@ program _nwalaam_tabopts
 		if c(linesize) < 100 | c(lstretch) == "off" | `: list posof "nolstretch" in __di' local __add noci
 	}
 	c_local `__mac' `"level(`__lev') `__di' `__add'"'
+end
+
+capture program drop _nwalaam_bayestable
+program _nwalaam_bayestable
+	syntax [, Level(cilevel) *]
+	tempname D Q
+	matrix `D' = e(draws)
+	local k = colsof(`D')
+	local names : colnames e(b)
+	matrix `Q' = e(diag)
+	mata: st_matrix("`Q'", (st_matrix("e(b)")', sqrt(diagonal(st_matrix("e(V)"))), st_matrix("e(diag)")[., 7], ///
+		J(`k', 1, .), J(`k', 1, .), J(`k', 1, .)))
+	forvalues j = 1/`k' {
+		mata: st_numscalar("__nwalaam_q1", alaam_quantile(st_matrix("`D'")[., `j'], 0.5))
+		mata: st_numscalar("__nwalaam_q2", alaam_quantile(st_matrix("`D'")[., `j'], (1 - `level' / 100) / 2))
+		mata: st_numscalar("__nwalaam_q3", alaam_quantile(st_matrix("`D'")[., `j'], 1 - (1 - `level' / 100) / 2))
+		matrix `Q'[`j', 4] = scalar(__nwalaam_q1)
+		matrix `Q'[`j', 5] = scalar(__nwalaam_q2)
+		matrix `Q'[`j', 6] = scalar(__nwalaam_q3)
+	}
+	capture scalar drop __nwalaam_q1 __nwalaam_q2 __nwalaam_q3
+	di as text "{hline 13}{c TT}{hline 63}"
+	di as text %12s abbrev("`e(depvar)'", 12) " {c |}" %10s "Mean" %10s "Std. dev." %10s "MCSE" %10s "Median" %11s "[`level'% Cred." %10s "Interval]"
+	di as text "{hline 13}{c +}{hline 63}"
+	forvalues j = 1/`k' {
+		local nm : word `j' of `names'
+		di as text %12s abbrev("`nm'", 12) " {c |}" as result %10.4f `Q'[`j', 1] %10.4f `Q'[`j', 2] %10.4f `Q'[`j', 3] %10.4f `Q'[`j', 4] %11.4f `Q'[`j', 5] %10.4f `Q'[`j', 6]
+	}
+	di as text "{hline 13}{c BT}{hline 63}"
+	di as text "{p 0 6 2}Posterior summaries; prior: normal with mean 0 and variance " as result e(priorvar) as text " for every coefficient. MCSE: batch-means Monte Carlo standard error of the mean.{p_end}"
 end
