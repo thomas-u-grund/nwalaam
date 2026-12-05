@@ -5,7 +5,7 @@ capture program drop _nwalaam_simulate
 program _nwalaam_simulate, rclass
 	version 14
 	syntax [anything(name=args)] [, EFFects(string) THETA(name) NSIM(integer 1000) BURNin(string) INTERval(string) SEED(string) ///
-		GENerate(name) FRame(name) REPlace MODE(integer 1) ZONE(string) SAMPler(string)]
+		GENerate(name) FRame(name) REPlace MODE(integer 1) ZONE(string) SAMPler(string) CUTOFF(string)]
 	_nwalaam_libcheck
 	local usefit = 0
 	if `"`args'"' == "" {
@@ -21,6 +21,7 @@ program _nwalaam_simulate, rclass
 		local mode = cond("`e(modeopt)'" == "", "1", "`e(modeopt)'")
 		local zone `"`e(zone)'"'
 		local sampler `"`e(samplerarg)'"'
+		local cutoff `"`e(cutoff)'"'
 	}
 	else {
 		gettoken depvar netname : args
@@ -57,7 +58,7 @@ program _nwalaam_simulate, rclass
 		matrix `TH' = `theta'
 	}
 	else matrix `TH' = e(b)
-	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler')
+	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`cutoff')
 	local __P : word count `__names'
 	if colsof(`TH') != `__P' {
 		di as error "the coefficient matrix has `=colsof(`TH')' values but the model has `__P' effects"

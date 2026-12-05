@@ -69,7 +69,7 @@ program _nwalaam_gof, rclass
 	matrix `TH' = e(b)
 	local __P = colsof(`TH')
 	local __mo = cond("`e(modeopt)'" == "", "1", "`e(modeopt)'")
-	_nwalaam_prep `depvar' `netname', effects(`effects') extra(`extra') mode(`__mo') zone(`e(zone)') sampler(`e(samplerarg)')
+	_nwalaam_prep `depvar' `netname', effects(`effects') extra(`extra') mode(`__mo') zone(`e(zone)') sampler(`e(samplerarg)') cutoff(`e(cutoff)')
 	local __Pall : word count `__allnames'
 	mata: __nwalaam_n = rows(__nwalaam_adj)
 	if `"`burnin'"' == "" local burnin = max(10000, 100 * `nodes')

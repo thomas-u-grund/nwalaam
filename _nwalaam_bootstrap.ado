@@ -85,7 +85,7 @@ program _nwalaam_bootstrap, rclass
 	if `"`seed'"' != "" set seed `seed'
 	capture noisily _nwalaam_bs_run, reps(`reps') method(`method') threads(`threads') burnin(`burnin') interval(`interval') saiter(`saiter') ///
 		runs(`runs') iterations(`iterations') thin(`thin') fitburnin(`fitburnin') proposals(`proposals') lrate(`lrate') `nodots' `silent' ///
-		th(`TH') est(`EST') depvar(`depvar') netname(`netname') effects(`effects') mode(`mode') zone(`zone') sampler(`sampler')
+		th(`TH') est(`EST') depvar(`depvar') netname(`netname') effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`e(cutoff)')
 	local __rc = _rc
 	local nok = r(nok)
 	local nfail = r(nfail)
@@ -177,7 +177,7 @@ program _nwalaam_bs_run, rclass
 	syntax, REPS(integer) METHod(string) THREADS(integer) [BURNin(string) INTERval(string)] SAITER(integer) RUNS(integer) ITERATIONS(integer) ///
 		THIN(integer) FITBURNin(integer) PROPOSALS(integer) LRATE(real) TH(name) EST(name) DEPVAR(string) NETNAME(string) EFFECTS(string) ///
 		MODE(string) [ZONE(string) SAMPLER(string) NODOTS SILENT]
-	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler')
+	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`e(cutoff)')
 	local P : word count `__names'
 	if colsof(`th') != `P' {
 		di as error "the effects of the fit (`P') do not match the coefficients; refit the model"

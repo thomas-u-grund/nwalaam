@@ -32,7 +32,7 @@ program nwalaam, eclass
 		}
 	}
 	syntax [anything(name=args)] [, EFFects(string) MPLE METHod(string) SAITer(integer 500) RUNs(integer 30) ITERations(integer 50000) THIN(integer 100) ///
-		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) EXACTMax(integer 20) PRIORVar(real 100) BAYESIter(integer 5000) BAYESBurn(integer 2000) BAYESThin(integer 1) SIMSteps(integer 0) *]
+		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) CUTOFF(string) EXACTMax(integer 20) PRIORVar(real 100) BAYESIter(integer 5000) BAYESBurn(integer 2000) BAYESThin(integer 1) SIMSteps(integer 0) *]
 	local __tabopts `"`options'"'
 	local method = lower(trim(`"`method'"'))
 	if "`mple'" != "" & "`method'" != "" & "`method'" != "mple" {
@@ -86,7 +86,7 @@ program nwalaam, eclass
 	_nwalaam_libcheck
 	gettoken depvar netname : args
 	local netname = trim("`netname'")
-	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler')
+	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`cutoff')
 	local __P : word count `__names'
 	if `__nloops' > 0 di as text "{p 0 6 2}Note: the network `netname' has `__nloops' self-loop(s); they are ignored.{p_end}"
 	// start values: given as a 1 x P matrix, or (default) from Algorithm S
@@ -199,6 +199,7 @@ program nwalaam, eclass
 	ereturn local directed = cond(`__dir', "directed", "undirected")
 	ereturn local modeopt = cond(`__two', "`mode'", "")
 	ereturn local zone "`zone'"
+	ereturn local cutoff "`cutoff'"
 	ereturn local sampler = cond("`zone'" != "", "conditional (snowball)", cond("`sampler'" == "", "toggle", "`sampler'"))
 	ereturn local samplerarg "`sampler'"
 	ereturn local twomode = cond(`__two', "twomode", "onemode")

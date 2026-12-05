@@ -21,7 +21,7 @@ program nwalaam_p
 	local sampler `"`e(samplerarg)'"'
 	tempname TH
 	matrix `TH' = e(b)
-	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler')
+	_nwalaam_prep `depvar' `netname', effects(`effects') mode(`mode') zone(`zone') sampler(`sampler') cutoff(`e(cutoff)')
 	local __P : word count `__names'
 	if colsof(`TH') != `__P' {
 		capture mata: mata drop __nwalaam_*

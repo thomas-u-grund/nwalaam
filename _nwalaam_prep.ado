@@ -4,7 +4,7 @@
 capture program drop _nwalaam_prep
 program _nwalaam_prep
 	version 14
-	syntax anything(name=args) , EFFects(string) [EXTRA(string) MODE(integer 1) ZONE(string) SAMPler(string)]
+	syntax anything(name=args) , EFFects(string) [EXTRA(string) MODE(integer 1) ZONE(string) SAMPler(string) CUTOFF(string)]
 	gettoken depvar netname : args
 	local netname = trim("`netname'")
 	capture confirm numeric variable `depvar'
@@ -79,6 +79,17 @@ program _nwalaam_prep
 	mata: st_local("__covs", invtokens(__nwalaam_cn))
 	// the network as a symmetric 0/1 tie matrix (for a two-mode network the stored matrix has missing values within a level)
 	mata: __nwalaam_adj = *(`netobj'->get_matrix())
+	// valued network: a tie where the value is at least cutoff() (default: a tie where the value is not 0); missing values stay missing
+	if `"`cutoff'"' != "" {
+		capture confirm number `cutoff'
+		if _rc {
+			di as error "cutoff() must be a number"
+			capture mata: mata drop __nwalaam_*
+			error 198
+		}
+		mata: __nwalaam_ms = (__nwalaam_adj :>= .); __nwalaam_adj = (((__nwalaam_adj :>= `cutoff') :* (1 :- __nwalaam_ms)) :/ (1 :- __nwalaam_ms))
+		mata: mata drop __nwalaam_ms
+	}
 	if `__two' {
 		mata: __nwalaam_adj = (editmissing(__nwalaam_adj, 0) :!= 0); __nwalaam_adj = (__nwalaam_adj :| __nwalaam_adj'); __nwalaam_adj = __nwalaam_adj :+ 0
 		mata: __nwalaam_mo = (strtoreal(`netobj'->get_modes()') :== `mode')
