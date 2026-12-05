@@ -3,6 +3,19 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **`method(exact)`**: exact maximum likelihood by enumerating all 2^n outcome vectors (networks of at most `exactmax()` actors, default 20, at most 24). Estimates and standard errors (inverse Fisher information) are exact; `e(ll)`, `e(ll_0)` and `e(df_m)` are stored, so `lrtest` works on small networks.
+- **`method(bayes)`**: Bayesian estimation by the exchange algorithm (normal prior with `priorvar()`, adaptive random-walk proposal, `bayesiter()`, `bayesburn()`, `bayesthin()`, `simsteps()`); posterior mean, standard deviation, batch-means Monte Carlo standard error, median and credible interval; `e(draws)` holds the draws.
+- **`predict`** after a fit: `pr` (probability of the outcome given all other actors, the default) and `xb` (log odds).
+- **`estat ic`**: AIC and BIC (exact log likelihood after `method(exact)`, log pseudo-likelihood otherwise; the output says which). `e(ll_pseudo)` is stored after every method.
+- **`cutoff(#)`**: a valued network is used as the network of ties with value at least `#` (default: value not 0, as before).
+- Tests `test_nwalaam_exactfit`, `test_nwalaam_bayes`, `test_nwalaam_cutoff`: exact fit, log likelihood, `estat ic` and `predict` against an independent enumeration; Bayes posterior against the exact posterior (quadrature and grid); cutoff against a hand-dichotomised network.
+
+### Changed
+- README and TODO describe the released state (they still said version 0.3.0, not released).
+
 ## [1.4.2] - 2026-12-01
 
 Help files only. No command and no result changes.

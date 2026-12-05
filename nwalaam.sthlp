@@ -20,6 +20,12 @@
 {cmd:nwalaam}  [{cmd:,} {opt ci} {opt noci} {opt level(#)} {it:display_options}]  (replay after a fit)
 
 {p 8 16 2}
+{cmd:predict} {it:newvar} [{it:if}] [{it:in}] [{cmd:,} {opt pr} {opt xb}]  (after a fit)
+
+{p 8 16 2}
+{cmd:estat ic} [{cmd:,} {opt n(#)}]  (after a fit)
+
+{p 8 16 2}
 {cmd:nwalaam simulate} [{it:outcome} [{it:netname}]]{cmd:,} {c -(}{opt gen:erate(stub)} | {opt fr:ame(name)}{c )-} [{opt eff:ects(list)} {opt theta(matname)} {opt nsim(#)} {opt burn:in(#)} {opt inter:val(#)} {opt seed(#)} {opt replace} {opt mode(#)} {opt zone(varname)} {opt sampl:er(zoo)}]
 
 {p 8 16 2}
@@ -39,7 +45,7 @@
 never changed by the sampler and count as 0 in every statistic), one row per actor. When the dataset carries the node labels
 (variable {cmd:_nwnode}, as after {helpb nwload} with {cmd:xvars}) the rows are matched to the actors by label; otherwise the
 dataset must have one row per actor, in actor order. {it:netname} is the network (default: the current network); it may be
-undirected or directed, one-mode, or a two-mode network (see {help nwalaam##twomode:Two-mode networks}). Valued networks are used as binary (a tie where the value is not 0).
+undirected or directed, one-mode, or a two-mode network (see {help nwalaam##twomode:Two-mode networks}). A valued network is used as binary: a tie where the value is not 0, or, with {opt cutoff(#)}, where the value is at least {it:#} (the cutoff applies to {it:netname}, not to setting networks).
 Self-loops of a one-mode network are ignored by the statistics; the command prints a one-line note when the network has some.
 {bf:Missing ties.} The model has no way to treat a tie as unknown: a missing tie ({bf:.}) of {it:netname}, or of a setting network, counts as
 no tie, in the fit and in simulation, goodness of fit and the bootstrap, and the output gives their number. This is an assumption about the data,
@@ -53,7 +59,14 @@ the command stops with error 416 and names the variable and the number of missin
 {synopthdr}
 {synoptline}
 {synopt :{opt eff:ects(list)}}the effects of the model (required); see below{p_end}
-{synopt :{opt meth:od(sa|ee)}}estimator: {cmd:sa}, stochastic approximation (maximum likelihood; the default), or {cmd:ee}, the equilibrium-expectation update of ALAAMEE{p_end}
+{synopt :{opt meth:od(sa|ee|exact|bayes)}}estimator: {cmd:sa}, stochastic approximation (maximum likelihood; the default), {cmd:ee}, the equilibrium-expectation update of ALAAMEE, {cmd:exact}, the exact maximum likelihood estimate by enumeration of all outcome vectors (networks of at most {opt exactmax()} actors), or {cmd:bayes}, Bayesian estimation by the exchange algorithm; see {help nwalaam##exact:Exact maximum likelihood} and {help nwalaam##bayes:Bayesian estimation}{p_end}
+{synopt :{opt exactm:ax(#)}}{cmd:method(exact)}: largest number of actors that is enumerated (2 to 24); default {cmd:20}{p_end}
+{synopt :{opt priorv:ar(#)}}{cmd:method(bayes)}: variance of the normal prior (mean 0) of every coefficient; default {cmd:100}{p_end}
+{synopt :{opt bayesi:ter(#)}}{cmd:method(bayes)}: iterations kept after the burn-in; default {cmd:5000}{p_end}
+{synopt :{opt bayesb:urn(#)}}{cmd:method(bayes)}: burn-in iterations (the proposal covariance is adapted during them); default {cmd:2000}{p_end}
+{synopt :{opt bayest:hin(#)}}{cmd:method(bayes)}: every {it:#}th iteration is kept; default {cmd:1}{p_end}
+{synopt :{opt sims:teps(#)}}{cmd:method(bayes)}: proposals of the sampler that draw the auxiliary outcome vector of an iteration; default the larger of 1000 and 50 times the number of actors{p_end}
+{synopt :{opt cutoff(#)}}valued network: a tie where the value is at least {it:#}; default: a tie where the value is not 0{p_end}
 {synopt :{opt mple}}maximum pseudo-likelihood estimate only (a logit of the outcome on the change statistics); no standard errors from sampling; its standard errors are too small and it does not exist
 under separation (r(430), see {bf:Limits of method(ee) and mple}){p_end}
 {synopt :{opt sait:er(#)}}length of the stochastic approximation: iterations of each phase; default {cmd:500}{p_end}
@@ -242,6 +255,41 @@ Geometrically weighted statistics are the remedy for near-degeneracy of the acti
 (Stivala 2023); read their sign with care.
 
 
+{marker exact}{...}
+{title:Exact maximum likelihood}
+
+{pstd}
+{cmd:method(exact)} computes the maximum likelihood estimate without simulation on small networks. The statistics of all 2^{it:n} outcome vectors of the
+{it:n} actors are evaluated, so that the log partition function, the expected statistics and their covariance are exact; the estimate is found by Newton-Raphson and
+the standard errors are those of the inverse Fisher information. The time doubles with every actor; {opt exactmax(#)} (at most 24, default 20) stops a call
+that is too large. The outcome must have no missing values, and {opt zone()} is not allowed. {cmd:e(ll)} is the exact log likelihood and {cmd:e(ll_0)} the log likelihood of the model with all
+coefficients 0, {it:-n} ln 2. Exact estimates serve as a check of the simulation methods and as the basis of {cmd:estat ic} and likelihood-ratio tests ({cmd:lrtest}) on small networks.
+
+{marker bayes}{...}
+{title:Bayesian estimation}
+
+{pstd}
+{cmd:method(bayes)} draws from the posterior distribution of the coefficients with the exchange algorithm (Murray, Ghahramani and MacKay 2006; applied to
+exponential random graph models by Caimo and Friel 2011), in which the intractable normalising constant cancels: a proposed vector of coefficients is compared with
+the current one through the statistics of an outcome vector simulated at the proposal. The prior of every coefficient is normal with mean 0 and variance {opt priorvar(#)} (default 100).
+The proposal is a normal random walk whose covariance is adapted during the burn-in. {opt bayesiter(#)} iterations are kept after {opt bayesburn(#)} burn-in iterations (every {opt bayesthin(#)}th is stored); the
+auxiliary outcome vector of an iteration is {opt simsteps(#)} proposals of the sampler from the observed outcome. The output shows the posterior mean, standard deviation,
+the batch-means Monte Carlo standard error of the mean, the median and the credible interval of level {opt level(#)} (the default is {cmd:set level}). {cmd:e(b)} is the posterior mean, {cmd:e(V)} the posterior covariance, {cmd:e(draws)} the
+kept draws (one row each) for trace plots and other summaries, {cmd:e(acceptance)} the acceptance rate. Check the trace of the draws and the acceptance rate (about 0.1 to 0.4 is usual); {opt zone()} is not allowed.
+Estimates from the same {opt seed()} are reproducible.
+
+{marker predict}{...}
+{title:predict and estat ic}
+
+{pstd}
+{cmd:predict} {it:newvar} after a fit stores the probability {cmd:pr} (the default) that an actor has the outcome 1 given the outcomes of all other actors, the inverse logit of
+the sum of the coefficients times the change statistics; {cmd:xb} stores the log odds instead. The pseudo-likelihood estimate is the logit that maximises the sum of the logs of these probabilities;
+{cmd:e(ll_pseudo)} is that log pseudo-likelihood at the estimate, stored after every method.
+
+{pstd}
+{cmd:estat ic} shows Akaike's and the Bayesian information criterion. After {cmd:method(exact)} they use the exact log likelihood. After the other methods they use the log pseudo-likelihood, which is an approximation:
+compare models of the same outcome and network only, and prefer {cmd:method(exact)} on small networks. {opt n(#)} sets the number of observations in the BIC (default: the number of actors).
+
 {marker display}{...}
 {title:Display}
 
@@ -336,21 +384,35 @@ stochastic approximation (default graph name {cmd:nwalaam_trace}; {opt saving()}
 {phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion sender receiver ego(alc_c)) seed(20261118)}{p_end}
 {phang2}{cmd:. nwalaam bootstrap, reps(200) seed(1)}{p_end}
 
+{pstd}Predicted probabilities, information criteria, Bayesian estimation:{p_end}
+{phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion) seed(1)}{p_end}
+{phang2}{cmd:. predict double psmoke, pr}{p_end}
+{phang2}{cmd:. estat ic}{p_end}
+{phang2}{cmd:. nwalaam smoker1 glasgow1, effects(density contagion) method(bayes) bayesiter(2000) bayesburn(1000) seed(1)}{p_end}
+
+{pstd}Exact maximum likelihood on a network of 12 actors:{p_end}
+{phang2}{cmd:. nwrandom 12, prob(.3) name(small)}{p_end}
+{phang2}{cmd:. generate byte yy = (_n <= 5)}{p_end}
+{phang2}{cmd:. nwalaam yy small, effects(density contagion) method(exact)}{p_end}
+{phang2}{cmd:. estat ic}{p_end}
+
 
 {marker results}{...}
 {title:Stored results}
 
 {pstd}{cmd:nwalaam} stores in {cmd:e()}: {cmd:e(b)}, {cmd:e(V)}; {cmd:e(obs_stats)} (observed statistics), {cmd:e(b_mple)} (pseudo-likelihood
 estimate; missing when it does not exist, for example under perfect separation), {cmd:e(b_start)}, {cmd:e(tratio)}, {cmd:e(diag)};
-scalars {cmd:e(N)}, {cmd:e(n_ones)}, {cmd:e(nodes)}, {cmd:e(runs)}, {cmd:e(runs_used)}, {cmd:e(iterations)}, {cmd:e(thin)}, {cmd:e(burnin)},
+scalars {cmd:e(N)}, {cmd:e(n_ones)}, {cmd:e(nodes)}, {cmd:e(ll_pseudo)} (log pseudo-likelihood), {cmd:e(ll)}, {cmd:e(ll_0)} and {cmd:e(df_m)} ({cmd:method(exact)}), {cmd:e(priorvar)}, {cmd:e(bayesiter)}, {cmd:e(bayesburn)}, {cmd:e(bayesthin)}, {cmd:e(simsteps)} (Bayes), matrix {cmd:e(draws)} (Bayes), {cmd:e(runs)}, {cmd:e(runs_used)}, {cmd:e(iterations)}, {cmd:e(thin)}, {cmd:e(burnin)},
 {cmd:e(proposals)}, {cmd:e(acceptance)}, {cmd:e(seed)} (EE), {cmd:e(repetitions)}, {cmd:e(sa_converged)}, {cmd:e(saiter)} (SA); matrices {cmd:e(run_diag)}, {cmd:e(trace1)}; macros {cmd:e(cmd)}, {cmd:e(version)}, {cmd:e(depvar)}, {cmd:e(network)}, {cmd:e(effects)},
-{cmd:e(directed)}, {cmd:e(twomode)}, {cmd:e(modeopt)}, {cmd:e(zone)}, {cmd:e(sampler)}, {cmd:e(method)} ({cmd:sa}, {cmd:ee} or {cmd:mple}), {cmd:e(effects_spec)}, {cmd:e(title)}.
+{cmd:e(directed)}, {cmd:e(twomode)}, {cmd:e(modeopt)}, {cmd:e(zone)}, {cmd:e(sampler)}, {cmd:e(method)} ({cmd:sa}, {cmd:ee}, {cmd:exact}, {cmd:bayes} or {cmd:mple}), {cmd:e(cutoff)}, {cmd:e(effects_spec)}, {cmd:e(title)}.
 
 
 {title:References}
 
 {p 4 8 2}Borisenko, A., Byshkin, M., Lomi, A. 2019. A simple algorithm for scalable Monte Carlo inference. arXiv:1901.00533.{p_end}
 {p 4 8 2}Daraganova, G., Robins, G. 2013. Autologistic actor attribute models. In Lusher, Koskinen, Robins (eds.), Exponential Random Graph Models for Social Networks, ch. 9. Cambridge University Press.{p_end}
+{p 4 8 2}Caimo, A., Friel, N. 2011. Bayesian inference for exponential random graph models. Social Networks 33: 41-55.{p_end}
+{p 4 8 2}Murray, I., Ghahramani, Z., MacKay, D. J. C. 2006. MCMC for doubly-intractable distributions. Proceedings of the 22nd Conference on Uncertainty in Artificial Intelligence, 359-366.{p_end}
 {p 4 8 2}Snijders, T. A. B. 2002. Markov chain Monte Carlo estimation of exponential random graph models. Journal of Social Structure 3(2).{p_end}
 {p 4 8 2}Stivala, A., Wang, P., Lomi, A. 2024. ALAAMEE: Open-source software for fitting autologistic actor attribute models. PLOS Complex Systems 1(4): e0000021.{p_end}
 {p 4 8 2}Stivala, A., Gallagher, H. C., Rolls, D. A., Wang, P., Robins, G. L. 2020. Using sampled network data with the autologistic actor attribute model. arXiv:2002.00849.{p_end}
