@@ -124,7 +124,7 @@ real scalar ALAAM_PROTOCOL_NEEDED() return(7)
 	returns the first nres rows of the result variable.
 */
 class AlaamNat {
-	real scalar isopen, L, nres
+	real scalar isopen, L, nres, yofs
 	real colvector blob
 	string scalar origframe
 	void open()
@@ -229,6 +229,7 @@ void AlaamNat::setup(real matrix adj, real scalar directed, real colvector y, re
 		blob = blob \ vec((*pp)')
 	}
 	if (hasfixed) blob = blob \ fixed
+	yofs = 16 + 3 * P + 2 * nt
 	L = rows(blob)
 	nres = 0
 	if (L > st_nobs()) st_addobs(L - st_nobs())
@@ -542,6 +543,124 @@ void AlaamChangeStats(real matrix adj, real scalar directed, real colvector y, r
 	statistic, pseudo-likelihood estimate, Algorithm S start, EE estimate, standard error, t-ratio) and returns through
 	st_local: runs used, runs asked, mean acceptance rate. With mple = 1 only the pseudo-likelihood is computed.
 */
+// the probability of the outcome 1 of every node given the outcomes of all the others, at the parameters theta (1 x P)
+real colvector AlaamProb(real matrix adj, real scalar directed, real colvector y, real rowvector et, real rowvector ep,
+		real rowvector ec, real matrix cov, real rowvector theta)
+{
+	class AlaamNat scalar N
+	real colvector p
+
+	N.open()
+	N.setup(adj, directed, y, et, ep, ec, cov)
+	p = invlogit(AlaamDeltas(N, rows(adj), cols(et)) * theta')
+	N.close()
+	return(p)
+}
+
+// the linear predictor (the change statistics times theta) of every node, i.e. the log odds of the outcome 1 given all the others
+real colvector AlaamLinPred(real matrix adj, real scalar directed, real colvector y, real rowvector et, real rowvector ep,
+		real rowvector ec, real matrix cov, real rowvector theta)
+{
+	class AlaamNat scalar N
+	real colvector xb
+
+	N.open()
+	N.setup(adj, directed, y, et, ep, ec, cov)
+	xb = AlaamDeltas(N, rows(adj), cols(et)) * theta'
+	N.close()
+	return(xb)
+}
+
+// the log pseudo-likelihood of the outcomes at theta (nodes with a missing outcome and fixed nodes excluded)
+real scalar AlaamPseudoLL(real matrix adj, real scalar directed, real colvector y, real rowvector et, real rowvector ep,
+		real rowvector ec, real matrix cov, real rowvector theta)
+{
+	real colvector p, ok
+
+	p = AlaamProb(adj, directed, y, et, ep, ec, cov, theta)
+	ok = selectindex((y :< .) :& !alaam_fixed(rows(adj)))
+	return(sum(y[ok] :* ln(p[ok]) + (1 :- y[ok]) :* ln(1 :- p[ok])))
+}
+
+/*
+	Exact maximum likelihood: the statistics of all 2^n outcome vectors are computed by the plugin (one call per vector),
+	the log partition function, its gradient (expected statistics) and its Hessian (covariance of the statistics) are exact.
+	Posts the estimate (mb), the inverse Fisher information (mV), the diagnostic matrix (mdiag) and the log likelihood (st_numscalar mll).
+*/
+void AlaamExact(real matrix adj, real scalar directed, real colvector y, real rowvector et, real rowvector ep, real rowvector ec,
+		real matrix cov, string scalar mb, string scalar mV, string scalar mdiag, string scalar mll)
+{
+	class AlaamNat scalar N
+	real scalar n, P, k, nv, it, F, Fn, step, j, ll, conv
+	real matrix Z, D, dg, Cv, H
+	real colvector yv, w, ok, g, d
+	real rowvector zobs, theta, bmple, thn, m
+
+	n = rows(adj)
+	P = cols(et)
+	nv = 2^n
+	N.open()
+	N.setup(adj, directed, y, et, ep, ec, cov)
+	zobs = AlaamStats(N, P)
+	D = AlaamDeltas(N, n, P)
+	bmple = alaam_logit(D, y, conv)
+	Z = J(nv, P, .)
+	for (k = 0; k < nv; k++) {
+		yv = J(n, 1, 0)
+		for (j = 1; j <= n; j++) yv[j] = mod(floor(k / 2^(j - 1)), 2)
+		st_store((N.yofs + 1::N.yofs + n), 1, yv)
+		Z[k + 1, .] = AlaamStats(N, P)
+	}
+	N.close()
+	// Newton-Raphson on the log likelihood zobs * theta - log sum exp(Z theta), from theta = 0
+	theta = J(1, P, 0)
+	F = ln(nv)
+	for (it = 1; it <= 200; it++) {
+		w = exp(Z * theta' :- max(Z * theta'))
+		w = w / sum(w)
+		m = w' * Z
+		Cv = cross(Z, w, Z) - m' * m
+		if (rank(Cv) < P) {
+			errprintf("{p 0 0 2}nwalaam: the exact likelihood has no finite maximum (perfect prediction or collinear effects).{p_end}\n")
+			exit(430)
+		}
+		g = (zobs - m)'
+		d = invsym(Cv) * g
+		step = 1
+		F = max(Z * theta') + ln(sum(exp(Z * theta' :- max(Z * theta'))))
+		ll = zobs * theta' - F
+		for (k = 1; k <= 40; k++) {
+			thn = theta + step * d'
+			Fn = max(Z * thn') + ln(sum(exp(Z * thn' :- max(Z * thn'))))
+			if (zobs * thn' - Fn >= ll - 1e-12) break
+			step = step / 2
+		}
+		theta = thn
+		if (max(abs(step * d)) < 1e-10) break
+		if (max(abs(theta)) > 40) {
+			errprintf("{p 0 0 2}nwalaam: the exact likelihood has no finite maximum (the estimate diverges; perfect prediction).{p_end}\n")
+			exit(430)
+		}
+	}
+	w = exp(Z * theta' :- max(Z * theta'))
+	w = w / sum(w)
+	m = w' * Z
+	Cv = cross(Z, w, Z) - m' * m
+	F = max(Z * theta') + ln(sum(exp(Z * theta' :- max(Z * theta'))))
+	ll = zobs * theta' - F
+	dg = J(P, 7, 0)
+	dg[., 1] = zobs'
+	dg[., 2] = bmple'
+	dg[., 3] = bmple'
+	dg[., 4] = theta'
+	dg[., 5] = sqrt(diagonal(invsym(Cv)))
+	st_matrix(mb, theta)
+	st_matrix(mV, invsym(Cv))
+	st_matrix(mdiag, dg)
+	st_numscalar(mll, ll)
+}
+
+
 // appends the effects (xt, xp, xc, xm, xcn) that are not yet in the list (et, ep, ec, nm, cn); returns the number of effects added.
 // Covariates are matched by name; xc refers to xcn.
 real scalar alaam_append(real rowvector et, real rowvector ep, real rowvector ec, string rowvector nm, string rowvector cn,

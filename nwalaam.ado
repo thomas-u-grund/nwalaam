@@ -32,7 +32,7 @@ program nwalaam, eclass
 		}
 	}
 	syntax [anything(name=args)] [, EFFects(string) MPLE METHod(string) SAITer(integer 500) RUNs(integer 30) ITERations(integer 50000) THIN(integer 100) ///
-		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) *]
+		BURNin(integer 1000) PROPosals(integer 1000) LRate(real 0.01) SEED(string) START(name) MODE(integer 1) ZONE(string) SAMPler(string) THReads(integer 0) EXACTMax(integer 20) *]
 	local __tabopts `"`options'"'
 	local method = lower(trim(`"`method'"'))
 	if "`mple'" != "" & "`method'" != "" & "`method'" != "mple" {
@@ -42,8 +42,8 @@ program nwalaam, eclass
 	if "`method'" == "" local method "sa"
 	if "`mple'" != "" local method "mple"
 	if "`method'" == "mple" local mple "mple"
-	if !inlist("`method'", "ee", "sa", "mple") {
-		di as error "method() must be sa (stochastic approximation, the default) or ee (equilibrium expectation)"
+	if !inlist("`method'", "ee", "sa", "mple", "exact") {
+		di as error "method() must be sa (stochastic approximation, the default), ee (equilibrium expectation) or exact (exact maximum likelihood, small networks)"
 		error 198
 	}
 	if `saiter' < 20 {
@@ -60,6 +60,10 @@ program nwalaam, eclass
 	}
 	if `runs' < 1 | `iterations' < 100 | `thin' < 1 | `burnin' < 0 | `proposals' < 1 | `lrate' <= 0 {
 		di as error "{p 0 0 2}runs() and proposals() must be at least 1, iterations() at least 100, thin() at least 1, burnin() not negative, lrate() positive.{p_end}"
+		error 198
+	}
+	if `exactmax' < 2 | `exactmax' > 24 {
+		di as error "exactmax() must be between 2 and 24"
 		error 198
 	}
 	if `threads' < 0 | `threads' > 256 {
@@ -103,9 +107,44 @@ program nwalaam, eclass
 	if `"`seed'"' == "" local __seed = floor(runiform() * 2147483646) + 1
 	else local __seed = `seed'
 	tempname B V DG RUNS TRC
-	capture noisily mata: AlaamFit(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, ///
+	local __ll
+	if "`method'" == "exact" {
+		if "`zone'" != "" {
+			di as error "{p 0 0 2}method(exact) does not work with zone() (the conditional model of a snowball sample has no enumerable likelihood here).{p_end}"
+			error 198
+		}
+		mata: st_local("__hm", strofreal(hasmissing(__nwalaam_y)))
+		if `__hm' {
+			capture mata: mata drop __nwalaam_*
+			di as error "{p 0 0 2}method(exact) needs an outcome without missing values.{p_end}"
+			error 416
+		}
+		mata: st_local("__nn", strofreal(rows(__nwalaam_y)))
+		if `__nn' > `exactmax' {
+			capture mata: mata drop __nwalaam_*
+			di as error "{p 0 0 2}method(exact) enumerates all 2^n outcome vectors: the outcome has `__nn' actors and exactmax() is `exactmax' (at most 24; the time doubles with every node). Use method(sa).{p_end}"
+			error 198
+		}
+		tempname __LL
+		capture noisily mata: AlaamExact(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, "`B'", "`V'", "`DG'", "`__LL'")
+		local __rc = _rc
+		if `__rc' {
+			capture mata: mata drop __nwalaam_*
+			exit `__rc'
+		}
+		local __ll = scalar(`__LL')
+	}
+	if "`method'" != "exact" capture noisily mata: AlaamFit(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, ///
 		`=("`mple'" != "")', `runs', `iterations', `thin', `burnin', `proposals', `lrate', `__seed', `__seed' + 17, "`__S0'", "`B'", "`V'", "`DG'", "`RUNS'", "`TRC'", `=("`method'" == "sa")', `saiter', `threads')
 	local __rc = _rc
+	local __pll = .
+	if !`__rc' {
+		mata: st_local("__hm0", strofreal(hasmissing(st_matrix("`B'"))))
+		if !`__hm0' {
+			capture mata: st_local("__pll", strofreal(AlaamPseudoLL(__nwalaam_adj, `__dir', __nwalaam_y, __nwalaam_et, __nwalaam_ep, __nwalaam_ec, __nwalaam_cov, st_matrix("`B'")), "%25.15g"))
+			if _rc local __pll = .
+		}
+	}
 	capture mata: mata drop __nwalaam_*
 	if `__rc' exit `__rc'
 	matrix colnames `B' = `__names'
@@ -132,6 +171,7 @@ program nwalaam, eclass
 	ereturn post `B' `V', obs(`__ny')
 	ereturn local cmd "nwalaam"
 	ereturn local estat_cmd "nwalaam_estat"
+	ereturn local predict "nwalaam_p"
 	ereturn local version "1.4.2"
 	ereturn local depvar "`depvar'"
 	ereturn local network "`netname'"
@@ -144,8 +184,14 @@ program nwalaam, eclass
 	ereturn local samplerarg "`sampler'"
 	ereturn local twomode = cond(`__two', "twomode", "onemode")
 	ereturn local method = cond("`mple'" != "", "mple", "`method'")
-	ereturn local title = cond("`mple'" != "", "Autologistic actor attribute model (maximum pseudo-likelihood)", cond("`method'" == "sa", "Autologistic actor attribute model (stochastic approximation)", "Autologistic actor attribute model (equilibrium expectation)"))
+	ereturn local title = cond("`mple'" != "", "Autologistic actor attribute model (maximum pseudo-likelihood)", cond("`method'" == "exact", "Autologistic actor attribute model (exact maximum likelihood)", cond("`method'" == "sa", "Autologistic actor attribute model (stochastic approximation)", "Autologistic actor attribute model (equilibrium expectation)")))
 	ereturn scalar N = `__ny'
+	if "`method'" == "exact" {
+		ereturn scalar ll = `__ll'
+		ereturn scalar ll_0 = -`__ny' * ln(2)
+		ereturn scalar df_m = `__P'
+	}
+	ereturn scalar ll_pseudo = `__pll'
 	ereturn scalar n_ones = `__ny1'
 	ereturn scalar nodes = `nodes'
 	ereturn matrix diag = `DG'
@@ -164,7 +210,7 @@ program nwalaam, eclass
 		ereturn scalar saiter = `saiter'
 		ereturn scalar seed = `__seed'
 	}
-	else if "`mple'" == "" {
+	else if "`method'" == "ee" {
 		ereturn matrix b_start = `ST'
 		ereturn matrix tratio = `TR'
 		matrix colnames `RUNS' = `__names' `__names' `__names' `__names'
@@ -189,6 +235,7 @@ program _nwalaam_display
 	di as text "`e(title)'"
 	di as text "Outcome: " as result "`e(depvar)'" as text " (" as result e(n_ones) as text " of " as result e(N) as text ")" _col(48) as text "Network: " as result "`e(network)'"
 	if "`e(method)'" == "sa" di as text "SA repetitions: " as result e(repetitions) as text " (converged: " as result cond(e(sa_converged), "yes", "no") as text ")" _col(48) as text "Proposals per iteration: " as result e(proposals)
+	if "`e(method)'" == "exact" di as text "Log likelihood: " as result %10.4f e(ll) as text _col(48) "Enumerated outcome vectors: " as result 2^e(N)
 	if "`e(method)'" == "ee" di as text "EE runs used: " as result e(runs_used) as text " of " as result e(runs) _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
 	di as text "{hline 70}"
 	_nwalaam_tabopts __t, `options'

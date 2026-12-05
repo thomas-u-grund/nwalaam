@@ -12,6 +12,10 @@ program nwalaam_estat, rclass
 		_nwalaam_gof `rest'
 		return add
 	}
+	else if "`subcmd'" == "ic" {
+		_nwalaam_ic `rest'
+		return add
+	}
 	else if "`subcmd'" == "mcmcdiag" {
 		_nwalaam_mcmcdiag `rest'
 		return add
@@ -323,4 +327,42 @@ program _nwalaam_corecheck
 		di as err `"{p 0 0 2}`what' needs nwcommands (core) 3.29.0 or later (the installed core is older). Update: {stata ado update nwcommands:ado update nwcommands}, or run {bf:nwinstall}.{p_end}"'
 		exit 199
 	}
+end
+
+* estat ic: Akaike and Bayesian information criteria. After method(exact) they use the exact log likelihood; after the other methods
+* the log pseudo-likelihood (a pseudo-likelihood criterion is an approximation: use it to compare models of the same outcome and network)
+capture program drop _nwalaam_ic
+program _nwalaam_ic, rclass
+	version 14
+	syntax [, N(integer 0)]
+	local nobs = cond(`n' > 0, `n', e(N))
+	local k = colsof(e(b))
+	if "`e(method)'" == "exact" {
+		local ll = e(ll)
+		local ll0 = e(ll_0)
+		local what "exact log likelihood"
+	}
+	else {
+		local ll = e(ll_pseudo)
+		if missing(`ll') {
+			di as error "the log pseudo-likelihood of this fit is not available"
+			exit 498
+		}
+		local ll0 = -e(N) * ln(2)
+		local what "log pseudo-likelihood"
+	}
+	local aic = -2 * `ll' + 2 * `k'
+	local bic = -2 * `ll' + ln(`nobs') * `k'
+	di as text _n "Akaike's information criterion and Bayesian information criterion (" as result "`what'" as text ")"
+	di as text "{hline 13}{c TT}{hline 63}"
+	di as text %12s "Model" " {c |}" %10s "N" %12s "ll(null)" %12s "ll(model)" %6s "df" %11s "AIC" %11s "BIC"
+	di as text "{hline 13}{c +}{hline 63}"
+	di as text %12s abbrev("`e(depvar)'", 12) " {c |}" as result %10.0f `nobs' %12.3f `ll0' %12.3f `ll' %6.0f `k' %11.3f `aic' %11.3f `bic'
+	di as text "{hline 13}{c BT}{hline 63}"
+	if "`e(method)'" != "exact" di as text "{p 0 6 2}Note: based on the log pseudo-likelihood; the criteria are approximate. {bf:method(exact)} gives the exact log likelihood on small networks.{p_end}"
+	tempname S
+	matrix `S' = (`nobs', `ll0', `ll', `k', `aic', `bic')
+	matrix colnames `S' = N ll0 ll df AIC BIC
+	matrix rownames `S' = `e(depvar)'
+	return matrix S = `S'
 end

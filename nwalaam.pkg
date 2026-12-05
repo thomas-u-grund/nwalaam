@@ -8,6 +8,7 @@ d Version: 1.4.2
 d Distribution-Date: 01dec2026
 f nwalaam.ado
 f nwalaam_estat.ado
+f nwalaam_p.ado
 f _nwalaam_prep.ado
 f _nwalaam_simulate.ado
 f _nwalaam_bootstrap.ado
