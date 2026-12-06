@@ -31,3 +31,16 @@ The estimates are close to those of the equilibrium-expectation fit of the same 
 When the network was collected by snowball sampling, the ties of the actors in the outermost wave are only partly observed. Stivala and co-authors~\cite{stivala2020} describe the \emph{conditional} estimation for such data: the outcomes of the actors of the outermost zone are held fixed at their observed values while the others change in the simulation. \opt{zone(varname)} declares it: the variable holds the zone of each actor, $0$ (the seeds), $1,\dots$, up to the outermost zone, with every zone occurring. It is not available for two-mode networks and not together with \opt{sampler(zoo)}. The listing below only shows the syntax: the zones are made up from the row numbers, since the Lazega data are not a snowball sample.
 \showlog{special_zone}
 In a simulation with \texttt{nwalaam simulate} and \opt{zone()} the outermost zone keeps its observed outcomes.
+
+\section{Several outcomes}\label{sec:multi}
+
+\texttt{nwalaam multi} \emph{outcome1 outcome2} [\emph{outcome3} \dots] \emph{netname}\texttt{,} \dots{} fits one model for two or more binary outcomes of the same actors on the same undirected one-mode network, a multivariate autologistic actor attribute model: every actor has one outcome node for each outcome. The model is fitted as one ALAAM on a stacked network that holds a copy of every actor for each outcome and repeats the network within each copy; the data set needs one row per actor in the order of the network. The options of \nwalaam{} (\opt{method()}, \opt{seed()}, \dots) are passed on. Three lists of effects describe the model:
+\begin{description}
+\item[\opt{effects(list)}] effects with one coefficient for all outcomes; the statistic is the sum over the outcomes. Any effect of the undirected list that needs no second node set may be used, except \texttt{density}.
+\item[\opt{specific(list)}] effects with a coefficient for each outcome: \texttt{contagion}, \texttt{activity}, \texttt{twostar}, \texttt{threestar} and \texttt{ego(}\emph{varname}\texttt{)}.
+\item[\opt{cross(list)}] effects of two outcomes together: \texttt{cooccur}, the number of actors with two outcomes that are both 1, and \texttt{crosscontagion}, the number of ties between an actor with outcome $r$ and a neighbour with another outcome $s$, both 1.
+\end{description}
+Every outcome has its own density, shown as \texttt{density} for each outcome. Without \opt{cross()} the outcomes are independent given the effects, and the model is a set of univariate models whose coefficients may be shared. The example takes the faction of the karate club and an indicator for members with more than the median number of ties:
+\showlog{new_multi}
+The results are shown by outcome, and \texttt{e(outcomes)} lists the outcomes. \texttt{predict}, \texttt{nwalaam simulate}, \texttt{nwalaam bootstrap} and \texttt{estat gof} need the stacked data and are not available after \texttt{nwalaam multi}; \texttt{estat ic} and \texttt{estat mcmcdiag} are. Exact estimation enumerates $2^{\text{outcomes}\times\text{actors}}$ vectors and fits only very small problems. Directed and two-mode networks are not supported.
+

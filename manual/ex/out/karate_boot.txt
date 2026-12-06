@@ -38,4 +38,4 @@ Warning: only 36 refits succeeded (fewer than 50); percentile intervals are unre
 . timer off 1
 
 . timer list 1
-   1:     32.92 /        1 =      32.9180
+   1:     33.02 /        1 =      33.0170

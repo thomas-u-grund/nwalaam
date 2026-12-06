@@ -28,13 +28,21 @@ Stochastic approximation, \opt{mple}, \texttt{nwalaam simulate} and \texttt{esta
 
 On a network of at most \opt{exactmax(\#)} actors (default 20, at most 24) \opt{method(exact)} enumerates all $2^n$ outcome vectors, computes the log partition function, the expected statistics and their covariance exactly, and maximises the likelihood by Newton-Raphson. The standard errors are those of the inverse Fisher information. The outcome must have no missing values and \opt{zone()} is not allowed. \texttt{e(ll)} is the exact log likelihood, \texttt{e(ll\_0)} that of the model with all coefficients 0, so \texttt{lrtest} compares nested models on small networks, and \texttt{estat ic} reports AIC and BIC from the exact likelihood. After the other methods \texttt{estat ic} uses the log pseudo-likelihood \texttt{e(ll\_pseudo)}, which is stored after every fit; it is an approximation, so compare models of the same outcome and network only.
 
+Example, a random network of 12 actors:
+\showlog{new_exact}
+
 \section{Bayesian estimation}\label{sec:bayes}
 
-\opt{method(bayes)} draws from the posterior of the coefficients with the exchange algorithm, in which the unknown normalising constant of the model cancels: a proposed coefficient vector is compared with the current one through the statistics of an outcome vector simulated at the proposal (\opt{simsteps(\#)} proposals of the sampler, started from the observed outcome). The prior is normal with mean 0 and variance \opt{priorvar(\#)} (default 100) for every coefficient; the proposal is a random walk whose covariance is adapted during the burn-in (\opt{bayesburn(\#)}); \opt{bayesiter(\#)} iterations are kept. The output gives the posterior mean, standard deviation, the batch-means Monte Carlo standard error of the mean, the median and the credible interval. \texttt{e(b)} is the posterior mean, \texttt{e(V)} the posterior covariance and \texttt{e(draws)} the draws. On small networks the posterior was checked against the exact posterior computed from the enumerated likelihood. As with every MCMC method, inspect the draws and the acceptance rate (\texttt{e(acceptance)}; about 0.1 to 0.4 is usual).
+\opt{method(bayes)} draws from the posterior of the coefficients with the exchange algorithm, in which the unknown normalising constant of the model cancels: a proposed coefficient vector is compared with the current one through the statistics of an outcome vector simulated at the proposal (\opt{simsteps(\#)} proposals of the sampler, started from the observed outcome). The prior is normal with mean 0 and variance \opt{priorvar(\#)} (default 100) for every coefficient; the proposal is a random walk whose covariance is adapted during the burn-in (\opt{bayesburn(\#)}); \opt{bayesiter(\#)} iterations are kept. The output gives the posterior mean, standard deviation, the batch-means Monte Carlo standard error of the mean, the median and the credible interval. \texttt{e(b)} is the posterior mean, \texttt{e(V)} the posterior covariance and \texttt{e(draws)} the draws. As with every MCMC method, inspect the draws and the acceptance rate (\texttt{e(acceptance)}; about 0.1 to 0.4 is usual).
+
+Example, the Glasgow smoking model of Chapter~\ref{ch:examples} estimated by the exchange algorithm:
+\showlog{new_bayes}
 
 \section{Predicted probabilities}\label{sec:predict}
 
 \texttt{predict} \emph{newvar} stores, for every actor, the probability that the actor has the outcome given the outcomes of all other actors (\opt{pr}, the default), or the log odds (\opt{xb}): the inverse logit of the sum of the coefficients times the change statistics of the actor.
+
+\showlog{new_predict}
 
 \section{Accuracy of the estimators}\label{sec:accuracy}
 

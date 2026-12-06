@@ -1,0 +1,29 @@
+. clear
+
+. set seed 20261118
+
+. nwrandom 12, prob(.3) undirected name(small)
+
+. generate byte yy = (_n <= 5)
+
+. nwalaam yy small, effects(density contagion) method(exact)
+----------------------------------------------------------------------
+Autologistic actor attribute model (exact maximum likelihood)
+Outcome: yy (5 of 12)                          Network: small
+Log likelihood:    -7.6075                     Enumerated outcome vectors: 4096
+----------------------------------------------------------------------
+-----------------------------------------------------
+          yy | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+     density |  -1.282029   1.117716    -1.15   0.251
+   contagion |   .7903232   .7849972     1.01   0.314
+-----------------------------------------------------
+
+. estat ic
+
+Akaike's information criterion and Bayesian information criterion (exact log likelihood)
+-----------------------------------------------------------------------------
+       Model |         N    ll(null)   ll(model)    df        AIC        BIC
+-------------+---------------------------------------------------------------
+          yy |        12      -8.318      -7.607     2     19.215     20.185
+-----------------------------------------------------------------------------

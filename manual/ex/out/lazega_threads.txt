@@ -46,5 +46,5 @@ All convergence t-ratios are within .3 in absolute value.
 largest difference between the two coefficient vectors: 0
 
 . timer list
-   1:     53.80 /        1 =      53.7950
-   2:      8.42 /        1 =       8.4230
+   1:     72.80 /        1 =      72.7970
+   2:     13.67 /        1 =      13.6720

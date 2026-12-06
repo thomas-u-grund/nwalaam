@@ -1,0 +1,36 @@
+. nwwebuse glasgow, nwclear
+
+. generate byte smoker1 = (smoke1 > 1)
+
+. nwalaam smoker1 glasgow1, effects(density contagion) seed(20261118)
+----------------------------------------------------------------------
+Autologistic actor attribute model (stochastic approximation)
+Outcome: smoker1 (12 of 50)                    Network: glasgow1
+SA repetitions: 1 (converged: yes)             Proposals per iteration: 1000
+----------------------------------------------------------------------
+-----------------------------------------------------
+     smoker1 | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+     density |  -1.961359   .5094325    -3.85   0.000
+   contagion |    .527223     .22047     2.39   0.017
+-----------------------------------------------------
+All convergence t-ratios are within .1 in absolute value.
+
+. predict double psmoke, pr
+
+. summarize psmoke
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      psmoke |         50    .2276017    .1807139     .12332   .9052032
+
+. estat ic
+
+Akaike's information criterion and Bayesian information criterion (log pseudo-likelihood)
+-----------------------------------------------------------------------------
+       Model |         N    ll(null)   ll(model)    df        AIC        BIC
+-------------+---------------------------------------------------------------
+     smoker1 |        50     -34.657     -24.455     2     52.910     56.734
+-----------------------------------------------------------------------------
+Note: based on the log pseudo-likelihood; the criteria are approximate. method(exact)
+      gives the exact log likelihood on small networks.

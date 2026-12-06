@@ -1,0 +1,38 @@
+. clear
+
+. import delimited "data/karate_edges.csv", clear
+(encoding automatically selected: ISO-8859-2)
+(2 vars, 78 obs)
+
+. nwfromedge from to, undirected name(karate)
+
+. import delimited "data/karate_nodes.csv", clear
+(encoding automatically selected: ISO-8859-1)
+(7 vars, 34 obs)
+
+. quietly nwdegree karate, generate(deg)
+
+. quietly summarize deg, detail
+
+. generate byte hub = (deg > r(p50))
+
+. nwalaam multi faction hub karate, specific(contagion) cross(cooccur) seed(20261118)
+----------------------------------------------------------------------
+Multivariate autologistic actor attribute model (sa); outcomes: faction hub
+Outcome: faction hub (34 of 68)                Network: karate
+SA repetitions: 2 (converged: yes)             Proposals per iteration: 1000
+----------------------------------------------------------------------
+-----------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+contagion    |
+     faction |   .7860984   .3082567     2.55   0.011
+         hub |   2.141273   .7201659     2.97   0.003
+-------------+---------------------------------------
+density      |
+     faction |  -1.388892    .816159    -1.70   0.089
+         hub |  -4.852596   1.779026    -2.73   0.006
+-------------+---------------------------------------
+     cooccur |  -1.305141   .6520527    -2.00   0.045
+-----------------------------------------------------
+All convergence t-ratios are within .1 in absolute value.

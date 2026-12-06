@@ -1,0 +1,26 @@
+. nwalaam smoker1 glasgow1, effects(density contagion) method(bayes) bayesiter(2000) bayes
+> burn(1000) seed(20261118)
+----------------------------------------------------------------------
+Autologistic actor attribute model (Bayesian, exchange algorithm; posterior mean)
+Outcome: smoker1 (12 of 50)                    Network: glasgow1
+Draws kept: 2000 (burn-in 1000, thin 1)        Acceptance rate: 0.230
+----------------------------------------------------------------------
+-----------------------------------------------------------------------------
+     smoker1 |      Mean Std. dev.      MCSE    Median [95% Cred. Interval]
+-------------+---------------------------------------------------------------
+     density |   -1.9272    0.5064    0.0420   -1.8849    -3.0959   -1.0518
+   contagion |    0.4443    0.2366    0.0187    0.4296     0.0178    0.9114
+-----------------------------------------------------------------------------
+Posterior summaries; prior: normal with mean 0 and variance 100 for every coefficient.
+      MCSE: batch-means Monte Carlo standard error of the mean.
+
+. estat ic
+
+Akaike's information criterion and Bayesian information criterion (log pseudo-likelihood)
+-----------------------------------------------------------------------------
+       Model |         N    ll(null)   ll(model)    df        AIC        BIC
+-------------+---------------------------------------------------------------
+     smoker1 |        50     -34.657     -24.473     2     52.946     56.770
+-----------------------------------------------------------------------------
+Note: based on the log pseudo-likelihood; the criteria are approximate. method(exact)
+      gives the exact log likelihood on small networks.
