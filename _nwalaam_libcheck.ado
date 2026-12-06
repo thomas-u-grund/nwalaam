@@ -1,4 +1,4 @@
-*! version 1.4.2  01dec2026 nwalaam
+*! version 1.5.0  06dec2026 nwalaam
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 capture program drop _nwalaam_libcheck
 program _nwalaam_libcheck

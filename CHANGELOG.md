@@ -3,7 +3,12 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.0] - 2026-12-06
+
+Exact and Bayesian estimation, predictions, information criteria, several outcomes in one model, and valued networks with a cutoff. Everything is added: a call that worked in 1.4.2 gives the same results.
+
+### Results that change
+None. Every call of 1.4.2 gives the same estimates, standard errors and printed output. New stored results appear in `e()` (`e(ll_pseudo)`, `e(cutoff)`, `e(predict)`).
 
 ### Added
 - **`method(exact)`**: exact maximum likelihood by enumerating all 2^n outcome vectors (networks of at most `exactmax()` actors, default 20, at most 24). Estimates and standard errors (inverse Fisher information) are exact; `e(ll)`, `e(ll_0)` and `e(df_m)` are stored, so `lrtest` works on small networks.
@@ -13,6 +18,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - **`nwalaam multi`**: several outcomes on one undirected network in one model (multivariate ALAAM, fitted as one ALAAM on a stacked network): shared effects, outcome-specific density, contagion, activity, stars and covariate effects, `cooccur` (outcomes of the same actor) and `crosscontagion`. Test `test_nwalaam_multi` against an independent enumeration of the bivariate model.
 - **`cutoff(#)`**: a valued network is used as the network of ties with value at least `#` (default: value not 0, as before).
 - Tests `test_nwalaam_exactfit`, `test_nwalaam_bayes`, `test_nwalaam_cutoff`: exact fit, log likelihood, `estat ic` and `predict` against an independent enumeration; Bayes posterior against the exact posterior (quadrature and grid); cutoff against a hand-dichotomised network.
+
+### Fixed
+- `nwalaam bootstrap` after a `method(exact)` or `method(bayes)` fit refits by stochastic approximation (the default of a fit without a simulation method).
 
 ### Changed
 - README and TODO describe the released state (they still said version 0.3.0, not released).

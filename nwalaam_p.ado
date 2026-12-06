@@ -1,4 +1,4 @@
-*! version 1.4.2  01dec2026 nwalaam_p
+*! version 1.5.0  06dec2026 nwalaam_p
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 * predict after nwalaam: the probability (pr, default) or the log odds (xb) that an actor has the outcome 1, given the outcomes of all other actors
 capture program drop nwalaam_p

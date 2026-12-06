@@ -1,4 +1,4 @@
-*! version 1.4.2  01dec2026 _nwalaam_bootstrap
+*! version 1.5.0  06dec2026 _nwalaam_bootstrap
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 * nwalaam bootstrap: parametric bootstrap after an nwalaam fit. Draws outcome vectors from the fitted model (the machinery of nwalaam simulate),
 * refits each with the same method and effects, and summarises the refitted coefficients. e() is not touched.
