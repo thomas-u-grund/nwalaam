@@ -3,6 +3,12 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `estat ic` after `nwalaam`, and the output of a Bayesian fit, stopped with r(509) when the calling do-file had set `version 15` or older. They now run under any version.
+
 ## [1.5.0] - 2026-12-06
 
 Exact and Bayesian estimation, predictions, information criteria, several outcomes in one model, and valued networks with a cutoff. Everything is added: a call that worked in 1.4.2 gives the same results.

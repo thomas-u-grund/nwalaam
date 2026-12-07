@@ -340,7 +340,7 @@ program _nwalaam_ic, rclass
 	version 14
 	syntax [, N(integer 0)]
 	local nobs = cond(`n' > 0, `n', e(N))
-	local k = colsof(e(b))
+	local k : colsof e(b)   // `: colsof e()' and copies of e() matrices: under a caller of version 15 or older, colsof(e(b)) and el(e(V),..) stop with r(509)
 	if "`e(method)'" == "exact" {
 		local ll = e(ll)
 		local ll0 = e(ll_0)
