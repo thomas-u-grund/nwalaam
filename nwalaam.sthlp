@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.0  06dec2026 author: Thomas Grund}{...}
+{* *! version 1.5.1  08dec2026 author: Thomas Grund}{...}
 
 
 {marker topic}
@@ -29,13 +29,16 @@
 {cmd:estat ic} [{cmd:,} {opt n(#)}]  (after a fit)
 
 {p 8 16 2}
-{cmd:nwalaam simulate} [{it:outcome} [{it:netname}]]{cmd:,} {c -(}{opt gen:erate(stub)} | {opt fr:ame(name)}{c )-} [{opt eff:ects(list)} {opt theta(matname)} {opt nsim(#)} {opt burn:in(#)} {opt inter:val(#)} {opt seed(#)} {opt replace} {opt mode(#)} {opt zone(varname)} {opt sampl:er(zoo)}]
+{cmd:nwalaam simulate} [{it:outcome} [{it:netname}]]{cmd:,} {c -(}{opt gen:erate(stub)} | {opt fr:ame(name)}{c )-} [{opt eff:ects(list)} {opt theta(matname)} {opt nsim(#)} {opt burn:in(#)}
+{opt inter:val(#)} {opt seed(#)} {opt replace} {opt mode(#)} {opt zone(varname)} {opt sampl:er(zoo)}]
 
 {p 8 16 2}
-{cmd:nwalaam bootstrap}{cmd:,} {opt reps(#)} [{opt seed(#)} {opt level(#)} {opt meth:od(sa|ee|mple)} {opt sav:ing(filename)} {opt replace} {opt nodots} {opt silent} {opt burn:in(#)} {opt inter:val(#)} {opt sait:er(#)} {opt prop:osals(#)} {opt runs(#)} {opt iter:ations(#)} {opt thin(#)} {opt fitburn:in(#)} {opt lr:ate(#)} {opt thr:eads(#)}]
+{cmd:nwalaam bootstrap}{cmd:,} {opt reps(#)} [{opt seed(#)} {opt level(#)} {opt meth:od(sa|ee|mple)} {opt sav:ing(filename)} {opt replace} {opt nodots} {opt silent} {opt burn:in(#)} {opt inter:val(#)}
+{opt sait:er(#)} {opt prop:osals(#)} {opt runs(#)} {opt iter:ations(#)} {opt thin(#)} {opt fitburn:in(#)} {opt lr:ate(#)} {opt thr:eads(#)}]
 
 {p 8 16 2}
-{cmd:estat gof} [{cmd:,} {opt nsim(#)} {opt extra(list)} {opt noex:tra} {opt burn:in(#)} {opt inter:val(#)} {opt seed(#)} {opt plot} {opt distplot} {opt all} {opt name(name)} {opt sav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options}]
+{cmd:estat gof} [{cmd:,} {opt nsim(#)} {opt extra(list)} {opt noex:tra} {opt burn:in(#)} {opt inter:val(#)} {opt seed(#)} {opt plot} {opt distplot} {opt all} {opt name(name)} {opt sav:ing(filename)}
+{opt exp:ort(filename [, options])} {it:graph_options}]
 
 {p 8 16 2}
 {cmd:estat mcmcdiag} [{cmd:,} {opt plot} {opt name(name)} {opt sav:ing(filename)} {opt exp:ort(filename [, options])} {it:graph_options} {opt thresh:old(#)}]
@@ -48,7 +51,8 @@
 never changed by the sampler and count as 0 in every statistic), one row per actor. When the dataset carries the node labels
 (variable {cmd:_nwnode}, as after {helpb nwload} with {cmd:xvars}) the rows are matched to the actors by label; otherwise the
 dataset must have one row per actor, in actor order. {it:netname} is the network (default: the current network); it may be
-undirected or directed, one-mode, or a two-mode network (see {help nwalaam##twomode:Two-mode networks}). A valued network is used as binary: a tie where the value is not 0, or, with {opt cutoff(#)}, where the value is at least {it:#} (the cutoff applies to {it:netname}, not to setting networks).
+undirected or directed, one-mode, or a two-mode network (see {help nwalaam##twomode:Two-mode networks}). A valued network is used as binary: a tie where the value is not 0, or, with {opt cutoff(#)},
+where the value is at least {it:#} (the cutoff applies to {it:netname}, not to setting networks).
 Self-loops of a one-mode network are ignored by the statistics; the command prints a one-line note when the network has some.
 {bf:Missing ties.} The model has no way to treat a tie as unknown: a missing tie ({bf:.}) of {it:netname}, or of a setting network, counts as
 no tie, in the fit and in simulation, goodness of fit and the bootstrap, and the output gives their number. This is an assumption about the data,
@@ -62,7 +66,9 @@ the command stops with error 416 and names the variable and the number of missin
 {synopthdr}
 {synoptline}
 {synopt :{opt eff:ects(list)}}the effects of the model (required); see below{p_end}
-{synopt :{opt meth:od(sa|ee|exact|bayes)}}estimator: {cmd:sa}, stochastic approximation (maximum likelihood; the default), {cmd:ee}, the equilibrium-expectation update of ALAAMEE, {cmd:exact}, the exact maximum likelihood estimate by enumeration of all outcome vectors (networks of at most {opt exactmax()} actors), or {cmd:bayes}, Bayesian estimation by the exchange algorithm; see {help nwalaam##exact:Exact maximum likelihood} and {help nwalaam##bayes:Bayesian estimation}{p_end}
+{synopt :{opt meth:od(sa|ee|exact|bayes)}}estimator: {cmd:sa}, stochastic approximation (maximum likelihood; the default), {cmd:ee}, the equilibrium-expectation update of ALAAMEE, {cmd:exact}, the
+exact maximum likelihood estimate by enumeration of all outcome vectors (networks of at most {opt exactmax()} actors), or {cmd:bayes}, Bayesian estimation by the exchange algorithm; see
+{help nwalaam##exact:Exact maximum likelihood} and {help nwalaam##bayes:Bayesian estimation}{p_end}
 {synopt :{opt exactm:ax(#)}}{cmd:method(exact)}: largest number of actors that is enumerated (2 to 24); default {cmd:20}{p_end}
 {synopt :{opt priorv:ar(#)}}{cmd:method(bayes)}: variance of the normal prior (mean 0) of every coefficient; default {cmd:100}{p_end}
 {synopt :{opt bayesi:ter(#)}}{cmd:method(bayes)}: iterations kept after the burn-in; default {cmd:5000}{p_end}
@@ -122,7 +128,9 @@ and the number of the run, and its own memory, so the estimates, the standard er
 and the default. Stochastic approximation, {cmd:mple}, {cmd:simulate} and {cmd:estat gof} follow one chain each and use one thread.
 
 {pstd}
-{bf:Which estimator.} Stochastic approximation gives standard errors that agree with the exact ones. In checks on small networks, where the exact maximum likelihood estimate can be computed by enumeration, the equilibrium-expectation estimates were up to 0.5 standard errors away from the exact estimates and its standard errors were between 0.7 and 1.2 times the exact ones; on larger networks they can be too small (check them against a parametric bootstrap before relying on them). The two estimators also differ in the estimates: where the
+{bf:Which estimator.} Stochastic approximation gives standard errors that agree with the exact ones. In checks on small networks, where the exact maximum likelihood estimate can be computed by
+enumeration, the equilibrium-expectation estimates were up to 0.5 standard errors away from the exact estimates and its standard errors were between 0.7 and 1.2 times the exact ones; on larger
+networks they can be too small (check them against a parametric bootstrap before relying on them). The two estimators also differ in the estimates: where the
 exact maximum likelihood estimate can be computed by enumerating all outcome vectors, stochastic approximation reproduces it,
 while the equilibrium-expectation update stops at slightly different values. On the karate club (34 actors; Density, Activity and Contagion
 with the faction as outcome) the exact estimates are 0.535, -0.832 and 1.461; stochastic approximation gives 0.52, -0.83, 1.46 and the
@@ -134,19 +142,24 @@ for starting values and for a quick look.
 
 {pstd}
 {bf:Limits of {cmd:method(ee)} and {cmd:mple}.} Neither estimator is the maximum likelihood estimate. {cmd:method(ee)} is a stochastic algorithm that stops at values near the equilibrium, not at the
-maximum, and its standard errors come from an approximation. On very small networks (8 actors, three or four effects, checked against the exact estimates obtained by enumerating all outcome vectors) the
-equilibrium-expectation standard errors ranged from about half to about the exact ones in the two problems checked, and the estimates differed from the exact ones by up to about half an exact standard error. On a network that small the
-exact (Fisher information) standard errors themselves understate the sampling variability of the estimate, because the distribution of the estimates has heavy tails (estimates beyond 10 in absolute value occur); {cmd:nwalaam bootstrap} gives model-based standard deviations for that case. On a larger network
+maximum, and its standard errors come from an approximation. On very small networks (8 actors, three or four effects, checked against the exact estimates obtained by enumerating all outcome vectors)
+the
+equilibrium-expectation standard errors ranged from about half to about the exact ones in the two problems checked, and the estimates differed from the exact ones by up to about half an exact standard
+error. On a network that small the
+exact (Fisher information) standard errors themselves understate the sampling variability of the estimate, because the distribution of the estimates has heavy tails (estimates beyond 10 in absolute
+value occur); {cmd:nwalaam bootstrap} gives model-based standard deviations for that case. On a larger network
 (ALAAMEE's simulated example of 500 actors, compared with a parametric bootstrap) the standard errors of the density and activity effects were 0.6 and 0.35 times the bootstrap standard deviations
 while the stochastic approximation standard errors were within 20 percent of them. The pseudo-likelihood estimate
 ignores the dependence between the outcomes, its standard errors are too small, and it does not exist when an effect separates the outcomes (the fit then stops with r(430); the karate club with the
 faction as outcome is an example). Use stochastic approximation (the default) for estimates and standard errors that are to be reported; use {cmd:method(ee)} to reproduce ALAAMEE, and {cmd:mple} for
-starting values and a quick look. {cmd:nwalaam} has no option for the exact likelihood; {cmd:nwalaam bootstrap} gives parametric bootstrap standard deviations, percentile intervals and bias of the estimates, which are a check on the model standard errors.
+starting values and a quick look. {cmd:nwalaam} has no option for the exact likelihood; {cmd:nwalaam bootstrap} gives parametric bootstrap standard deviations, percentile intervals and bias of the
+estimates, which are a check on the model standard errors.
 
 {pstd}
 {bf:Starting values and divergence.} The default start is the one of Snijders' Algorithm S (a short simulation). In rare cases it returns very large values (when the statistic of a
 centred covariate is close to 0), and the stochastic approximation then diverges. The command then restarts from the same start limited to the range -10 to 10, and
-if needed from zero; the start used is in {cmd:e(b_start)}. If it still diverges it stops with error 430; try another {opt seed()}, fewer effects or a smaller {opt lrate()}. {cmd:start(}{it:matname}{cmd:)} gives the start by hand.
+if needed from zero; the start used is in {cmd:e(b_start)}. If it still diverges it stops with error 430; try another {opt seed()}, fewer effects or a smaller
+{opt lrate()}. {cmd:start(}{it:matname}{cmd:)} gives the start by hand.
 
 {pstd}
 All computing is done in a compiled plugin; there is no slower fallback (error 601: plugin missing; 3495: plugin too old).
@@ -188,11 +201,14 @@ represent exposure thresholds more fully; as with all effects, they describe the
 {p2col :{cmd:gwcontagion}[{cmd:(}{it:a}{cmd:)}]}sum over nodes with the outcome of exp(-a n) with n the number of neighbours with the outcome{p_end}
 {p2col :{cmd:logcontagion}}sum over nodes with the outcome of log(n + 1){p_end}
 {p2col :{cmd:powercontagion}[{cmd:(}{it:b}{cmd:)}]}sum over nodes with the outcome of n^(1/b); default {it:b} = 2{p_end}
-{p2col :{cmd:thresholdcontagion}[{cmd:(}{it:k}{cmd:)}]}number of nodes with the outcome that have at least {it:k} neighbours with the outcome; {it:k} a positive integer, default 2{p_end}
-{p2col :{cmd:fractioncontagion}[{cmd:(}{it:q}{cmd:)}]}number of nodes with the outcome of which at least the share {it:q} of the neighbours have the outcome (nodes without neighbours do not count); 0 < {it:q} <= 1, default 0.5{p_end}
+{p2col :{cmd:thresholdcontagion}[{cmd:(}{it:k}{cmd:)}]}number of nodes with the outcome that have at least {it:k} neighbours with the outcome; {it:k} a positive integer, default
+2{p_end}
+{p2col :{cmd:fractioncontagion}[{cmd:(}{it:q}{cmd:)}]}number of nodes with the outcome of which at least the share {it:q} of the neighbours have the outcome (nodes without neighbours do not count); 0
+< {it:q} <= 1, default 0.5{p_end}
 {p2col :{cmd:sharecontagion}}sum over nodes with the outcome of the share of their neighbours that have the outcome (0 for a node without neighbours){p_end}
 {p2col :{cmd:thresholdexposure}[{cmd:(}{it:k}{cmd:)}]}number of nodes {it:without} the outcome that have at least {it:k} neighbours with the outcome; {it:k} a positive integer, default 2{p_end}
-{p2col :{cmd:fractionexposure}[{cmd:(}{it:q}{cmd:)}]}number of nodes without the outcome of which at least the share {it:q} of the neighbours have the outcome (nodes without neighbours do not count); 0 < {it:q} <= 1, default 0.5{p_end}
+{p2col :{cmd:fractionexposure}[{cmd:(}{it:q}{cmd:)}]}number of nodes without the outcome of which at least the share {it:q} of the neighbours have the outcome (nodes without neighbours do not
+count); 0 < {it:q} <= 1, default 0.5{p_end}
 {p2col :{cmd:shareexposure}}sum over nodes without the outcome of the share of their neighbours that have the outcome (0 for a node without neighbours){p_end}
 {p2col :{cmd:ego(}{it:var}{cmd:)}}sum of the numeric covariate over the nodes with the outcome (centre the covariate){p_end}
 {p2col :{cmd:alter(}{it:var}{cmd:)}}sum over the nodes with the outcome of the covariate of their neighbours{p_end}
@@ -216,15 +232,21 @@ represent exposure thresholds more fully; as with all effects, they describe the
 {p2col :{cmd:mixedstar}, {cmd:mixedsource}, {cmd:mixedsink}}mixed two-stars (in and out), and with the other end source or sink{p_end}
 {p2col :{cmd:contagion}}ties to nodes with the outcome, in and out; a mutual tie counts twice{p_end}
 {p2col :{cmd:contagionrecip}}mutual ties between two nodes with the outcome{p_end}
-{p2col :{cmd:gwcontagion}[{cmd:(}{it:a}{cmd:)}], {cmd:logcontagion}, {cmd:powercontagion}[{cmd:(}{it:b}{cmd:)}]}as in undirected networks, with the number of ties (in and out) to nodes with the outcome{p_end}
-{p2col :{cmd:thresholdcontagion}[{cmd:(}{it:k}{cmd:)}], {cmd:fractioncontagion}[{cmd:(}{it:q}{cmd:)}], {cmd:sharecontagion}, {cmd:thresholdexposure}[{cmd:(}{it:k}{cmd:)}], {cmd:fractionexposure}[{cmd:(}{it:q}{cmd:)}], {cmd:shareexposure}}as in undirected networks; {it:n} is the number of ties (in and out; a mutual tie counts twice) to nodes with the outcome and the share is {it:n} divided by the number of all ties (in and out) of the node{p_end}
-{p2col :{cmd:transitive1}, {cmd:transitive3}}transitive triples (a->b, b->c, a->c): the number of triples in which the node with the outcome is the middle node b; all three nodes with the outcome{p_end}
+{p2col :{cmd:gwcontagion}[{cmd:(}{it:a}{cmd:)}], {cmd:logcontagion}, {cmd:powercontagion}[{cmd:(}{it:b}{cmd:)}]}as in undirected networks, with the number of ties (in and out) to nodes with the
+outcome{p_end}
+{p2col :{cmd:thresholdcontagion}[{cmd:(}{it:k}{cmd:)}], {cmd:fractioncontagion}[{cmd:(}{it:q}{cmd:)}], {cmd:sharecontagion}}as in undirected networks; {it:n} is the number of ties (in and out; a mutual tie counts twice)
+to nodes with the outcome and the share is {it:n} divided by the number of all ties (in and out)
+of the node{p_end}
+{p2col :{cmd:thresholdexposure}[{cmd:(}{it:k}{cmd:)}], {cmd:fractionexposure}[{cmd:(}{it:q}{cmd:)}], {cmd:shareexposure}}as above{p_end}
+{p2col :{cmd:transitive1}, {cmd:transitive3}}transitive triples (a->b, b->c, a->c): the number of triples in which the node with the outcome is the middle node b; all three nodes with the
+outcome{p_end}
 {p2col :{cmd:transitived1}, {cmd:transitiveu1}}transitive triples in which the node with the outcome is the source a, the sink c{p_end}
 {p2col :{cmd:cyclic1}, {cmd:cyclic3}}cyclic triples (a->b->c->a) with the node with the outcome in it; all three nodes with the outcome{p_end}
 {p2col :{cmd:alterinstar2}, {cmd:alteroutstar2}}two-stars between a node with the outcome and another node with the outcome through a common target / source{p_end}
 {p2col :{cmd:gwsender}[{cmd:(}{it:a}{cmd:)}], {cmd:gwreceiver}[{cmd:(}{it:a}{cmd:)}]}geometrically weighted out- and in-degree{p_end}
 {p2col :{cmd:ego(}{it:var}{cmd:)}, {cmd:alter(}{it:var}{cmd:)}}covariate of the node itself, of its neighbours (in and out){p_end}
-{p2col :{cmd:same(}{it:var}{cmd:)}, {cmd:diff(}{it:var}{cmd:)}, {cmd:samecontagion(}{it:var}{cmd:)}}ties (in and out) to nodes of the same / a different category; with the outcome and the same category{p_end}
+{p2col :{cmd:same(}{it:var}{cmd:)}, {cmd:diff(}{it:var}{cmd:)}, {cmd:samecontagion(}{it:var}{cmd:)}}ties (in and out) to nodes of the same / a different category; with the outcome and the same
+category{p_end}
 {p2col :{cmd:sendermatch(}{it:var}{cmd:)}, {cmd:sendermismatch(}{it:var}{cmd:)}}out-ties to nodes of the same / a different category{p_end}
 {p2col :{cmd:receivermatch(}{it:var}{cmd:)}, {cmd:receivermismatch(}{it:var}{cmd:)}}in-ties from nodes of the same / a different category{p_end}
 {p2col :{cmd:reciprocitymatch(}{it:var}{cmd:)}, {cmd:reciprocitymismatch(}{it:var}{cmd:)}}mutual ties with nodes of the same / a different category{p_end}
@@ -233,7 +255,8 @@ represent exposure thresholds more fully; as with all effects, they describe the
 The definitions are those of ALAAMEE (Stivala, Wang and Lomi), including its change statistics of the directed gw, log and power contagion, which sum over the
 out-neighbours with the outcome (counting their in-neighbours with the outcome) and the in-neighbours with the outcome (counting their out-neighbours with the
 outcome). The threshold, fraction and share contagion effects are not part of ALAAMEE; they are exact counts of the nodes with the outcome by their exposure (the
-number or the share of their neighbours with the outcome). They are not defined for two-mode networks, whose ties join nodes of different levels. Continuous covariates are used as they are: centre them.
+number or the share of their neighbours with the outcome). They are not defined for two-mode networks, whose ties join nodes of different levels. Continuous covariates are used as they are: centre
+them.
 
 {pstd}{bf:Setting network and distance matrix.} {it:netname} of {cmd:settinghomophily()} is another network of the same actors (one-mode; direction is ignored). {it:matname}
 is a Stata matrix (or, for large networks, a Mata matrix) with one row and one column for each actor of the network, in the order of the network; a
@@ -275,10 +298,13 @@ coefficients 0, {it:-n} ln 2. Exact estimates serve as a check of the simulation
 {cmd:method(bayes)} draws from the posterior distribution of the coefficients with the exchange algorithm (Murray, Ghahramani and MacKay 2006; applied to
 exponential random graph models by Caimo and Friel 2011), in which the intractable normalising constant cancels: a proposed vector of coefficients is compared with
 the current one through the statistics of an outcome vector simulated at the proposal. The prior of every coefficient is normal with mean 0 and variance {opt priorvar(#)} (default 100).
-The proposal is a normal random walk whose covariance is adapted during the burn-in. {opt bayesiter(#)} iterations are kept after {opt bayesburn(#)} burn-in iterations (every {opt bayesthin(#)}th is stored); the
+The proposal is a normal random walk whose covariance is adapted during the burn-in. {opt bayesiter(#)} iterations are kept after {opt bayesburn(#)} burn-in iterations (every {opt bayesthin(#)}th is
+stored); the
 auxiliary outcome vector of an iteration is {opt simsteps(#)} proposals of the sampler from the observed outcome. The output shows the posterior mean, standard deviation,
-the batch-means Monte Carlo standard error of the mean, the median and the credible interval of level {opt level(#)} (the default is {cmd:set level}). {cmd:e(b)} is the posterior mean, {cmd:e(V)} the posterior covariance, {cmd:e(draws)} the
-kept draws (one row each) for trace plots and other summaries, {cmd:e(acceptance)} the acceptance rate. Check the trace of the draws and the acceptance rate (about 0.1 to 0.4 is usual); {opt zone()} is not allowed.
+the batch-means Monte Carlo standard error of the mean, the median and the credible interval of level {opt level(#)} (the default is {cmd:set level}). {cmd:e(b)} is the posterior mean, {cmd:e(V)} the
+posterior covariance, {cmd:e(draws)} the
+kept draws (one row each) for trace plots and other summaries, {cmd:e(acceptance)} the acceptance rate. Check the trace of the draws and the acceptance rate (about 0.1 to 0.4 is usual); {opt zone()}
+is not allowed.
 Estimates from the same {opt seed()} are reproducible.
 
 {marker predict}{...}
@@ -290,7 +316,8 @@ the sum of the coefficients times the change statistics; {cmd:xb} stores the log
 {cmd:e(ll_pseudo)} is that log pseudo-likelihood at the estimate, stored after every method.
 
 {pstd}
-{cmd:estat ic} shows Akaike's and the Bayesian information criterion. After {cmd:method(exact)} they use the exact log likelihood. After the other methods they use the log pseudo-likelihood, which is an approximation:
+{cmd:estat ic} shows Akaike's and the Bayesian information criterion. After {cmd:method(exact)} they use the exact log likelihood. After the other methods they use the log pseudo-likelihood, which is
+an approximation:
 compare models of the same outcome and network only, and prefer {cmd:method(exact)} on small networks. {opt n(#)} sets the number of observations in the BIC (default: the number of actors).
 
 {marker multi}{...}
@@ -302,15 +329,18 @@ several outcome nodes for every actor, as noted by Stivala, Wang and Lomi 2024).
 repeats the network within each copy; the dataset needs one row per actor, in the order of the network. The options of {cmd:nwalaam} (method, seed, ...) are passed on.
 
 {p2colset 9 33 35 2}{...}
-{p2col :{opt effects(list)}}effects with one coefficient for all outcomes (any effect of the undirected list that does not need a second node set; the statistic is the sum over the outcomes). {cmd:density} is not allowed there{p_end}
+{p2col :{opt effects(list)}}effects with one coefficient for all outcomes (any effect of the undirected list that does not need a second node set; the statistic is the sum over the
+outcomes). {cmd:density} is not allowed there{p_end}
 {p2col :{opt specific(list)}}effects with a coefficient for each outcome: {cmd:contagion}, {cmd:activity}, {cmd:twostar}, {cmd:threestar} and {cmd:ego(}{it:varname}{cmd:)}{p_end}
-{p2col :{opt cross(list)}}{cmd:cooccur}: pairs of outcomes of the same actor that are both 1; {cmd:crosscontagion}: ties between an actor with outcome r and a neighbour with another outcome s, both 1 (a pair of actor-outcome nodes is counted once){p_end}
+{p2col :{opt cross(list)}}{cmd:cooccur}: pairs of outcomes of the same actor that are both 1; {cmd:crosscontagion}: ties between an actor with outcome r and a neighbour with another outcome s, both 1
+(a pair of actor-outcome nodes is counted once){p_end}
 {p2colreset}{...}
 
 {pstd}
 Every outcome has its own density (shown as {cmd:density} for each outcome). Without {cmd:cross()} the outcomes are independent given the effects, so that the model is a set of
 univariate models whose coefficients may be shared. The results are shown by outcome; {cmd:e(outcomes)} lists the outcomes. {cmd:predict}, {cmd:nwalaam simulate}, {cmd:nwalaam bootstrap}
-and {cmd:estat gof} need the stacked data and are not available afterwards; {cmd:estat ic} and {cmd:estat mcmcdiag} are. Exact estimation ({cmd:method(exact)}) enumerates 2^(outcomes x actors) vectors, so it fits only very small problems.
+and {cmd:estat gof} need the stacked data and are not available afterwards; {cmd:estat ic} and {cmd:estat mcmcdiag} are. Exact estimation ({cmd:method(exact)}) enumerates 2^(outcomes x actors)
+vectors, so it fits only very small problems.
 Undirected one-mode networks only.
 
 {marker display}{...}
@@ -344,18 +374,24 @@ coefficients {cmd:e(b)}, in one chain exactly as {cmd:nwalaam simulate}: {opt bu
 (SA: {opt saiter()}, {opt proposals()}; EE: {opt runs()}, {opt iterations()}, {opt thin()}, {opt fitburnin()}, {opt proposals()}) and can be overridden;
 {opt lrate()} (default 0.01) and {opt threads()} apply to {cmd:method(ee)}. The cost is {opt reps()} times the time of one fit plus the simulation.
 
-{pstd}The table shows, for each coefficient, the estimate of the fit, its model standard error, the standard deviation of the refitted coefficients, the bootstrap bias (mean of the refits minus the fitted
-estimate; a bias is not subtracted from anything) and the percentile interval of the refits at {opt level()} (default 95). Only successful refits enter the table. A refit fails when its draw has no variation, the
+{pstd}The table shows, for each coefficient, the estimate of the fit, its model standard error, the standard deviation of the refitted coefficients, the bootstrap bias (mean of the refits minus the
+fitted
+estimate; a bias is not subtracted from anything) and the percentile interval of the refits at {opt level()} (default 95). Only successful refits enter the table. A refit fails when its draw has no
+variation, the
 estimation stops with an error (for example r(430), divergence) or an estimate is missing or beyond 1e10; the number of failures is always shown, and a warning appears when more than 10 percent
 fail or fewer than 50 refits succeed. Refits whose stochastic approximation did not meet the convergence criterion are kept and counted separately. The bootstrap is model-based: it is
 only as good as the fitted model, and it assumes that the fitted coefficients are the truth. On very small networks (8 actors) the distribution of the estimates has heavy tails (draws for which no
-maximum likelihood estimate exists) and the standard deviation of the refits is then much larger than the model (Fisher information) standard errors, which understate the sampling variability of the estimate on a network that small; compare the percentile interval.
+maximum likelihood estimate exists) and the standard deviation of the refits is then much larger than the model (Fisher information) standard errors, which understate the sampling variability of the
+estimate on a network that small; compare the percentile interval.
 
-{pstd}{opt seed(#)} sets Stata's random-number generator once at the start (the simulation seed and the seed of each refit are drawn from it, so the same {opt seed()} gives the same results); without it the
+{pstd}{opt seed(#)} sets Stata's random-number generator once at the start (the simulation seed and the seed of each refit are drawn from it, so the same {opt seed()} gives the same results); without
+it the
 current state of the generator is used (so {cmd:set seed} before the call works) and the generator advances. The estimation results {cmd:e()} and the data in memory are left unchanged.
 {opt saving(filename)} writes the coefficients of the successful refits to a dataset (variable {cmd:rep} and {cmd:b_1}, {cmd:b_2}, ..., labelled with the effects; {opt replace} overwrites).
-{opt nodots} suppresses the progress marks, {opt silent} the progress marks and the table (the warnings remain). The error is r(301) without a preceding fit, r(198) for a bad option, r(430) if fewer than 2 refits succeed.
-Returned in {cmd:r()}: {cmd:r(b_boot)} (mean of the refits), {cmd:r(sd_boot)}, {cmd:r(bias_boot)}, {cmd:r(V_boot)}, {cmd:r(ci_boot)} (2 x {it:P}: lower and upper limit), {cmd:r(reps)}, {cmd:r(nok)}, {cmd:r(nfail)},
+{opt nodots} suppresses the progress marks, {opt silent} the progress marks and the table (the warnings remain). The error is r(301) without a preceding fit, r(198) for a bad option, r(430) if fewer
+than 2 refits succeed.
+Returned in {cmd:r()}: {cmd:r(b_boot)} (mean of the refits), {cmd:r(sd_boot)}, {cmd:r(bias_boot)}, {cmd:r(V_boot)}, {cmd:r(ci_boot)} (2 x {it:P}: lower and upper limit), {cmd:r(reps)}, {cmd:r(nok)},
+{cmd:r(nfail)},
 {cmd:r(nnoconv)}, {cmd:r(level)}, {cmd:r(seed)} (of the simulation), {cmd:r(burnin)}, {cmd:r(interval)} and {cmd:r(method)}.
 
 {pstd}Example: {cmd:nwalaam bootstrap, reps(200) seed(1)}
@@ -370,9 +406,12 @@ distance of the observed statistics from the simulated ones (pseudo-inverse of t
 come first (their t-ratios should be near 0 after a converged fit), then statistics that are not in the model ({opt extra(list)}: any effects;
 default, as in ALAAMEE, two-stars, three-stars, partner-activity two-paths, triangles, indirect-partner and partner-partner effects for
 undirected networks and the sender, receiver, reciprocity, star, mixed star, contagion and triangle effects for directed ones;
-{opt noextra} none). A t-ratio beyond 0.3 in absolute value is marked. {opt plot} draws the t-ratios; {opt distplot} draws, for every statistic of the model ({opt all}: also the other statistics), the histogram of the simulated values with the observed value as a red line
-(not part of ALAAMEE). {opt name()} names the graph (default {cmd:nwalaam_gof} and {cmd:nwalaam_gofdist}), {opt saving()} saves it as a {cmd:.gph} file, {opt export()} exports it with {helpb graph export}
-(the extension of the file name sets the format), and further options go to {helpb twoway} ({opt plot}) or {helpb graph combine} ({opt distplot}); the plots need nwcommands (core) 3.29.0 or later. The titles of {opt distplot} are black; {opt title()} replaces the default title. {cmd:r(gof)} holds the table
+{opt noextra} none). A t-ratio beyond 0.3 in absolute value is marked. {opt plot} draws the t-ratios; {opt distplot} draws, for every statistic of the model ({opt all}: also the other statistics), the
+histogram of the simulated values with the observed value as a red line
+(not part of ALAAMEE). {opt name()} names the graph (default {cmd:nwalaam_gof} and {cmd:nwalaam_gofdist}), {opt saving()} saves it as a {cmd:.gph} file, {opt export()} exports it with
+{helpb graph export}
+(the extension of the file name sets the format), and further options go to {helpb twoway} ({opt plot}) or {helpb graph combine} ({opt distplot}); the plots need nwcommands (core) 3.29.0 or later. The
+titles of {opt distplot} are black; {opt title()} replaces the default title. {cmd:r(gof)} holds the table
 (observed, simulated mean, standard deviation, t-ratio), {cmd:r(mahalanobis)} the distance. The simulation can be misleading
 when the distribution of the outcome has two modes (all or none of the actors with the outcome, a common near-degeneracy of
 contagion models on small networks): the simulated mean statistics then lie between the modes and no t-ratio is small.
@@ -386,7 +425,8 @@ contagion models on small networks): the simulated mean statistics then lie betw
 coefficient the mean and the standard deviation over the runs, the mean and maximum convergence t-ratio, the number of runs beyond the
 threshold ({opt threshold()}, default 0.3) and the lag-1 autocorrelation of the thinned values of the coefficient and of the differences. {opt plot} draws the
 trace of the first EE run (coefficients and differences against the iteration) or the differences of the final phase of the
-stochastic approximation (default graph name {cmd:nwalaam_trace}; {opt saving()}, {opt export()} and graph options as for {cmd:estat gof}, passed to {helpb graph combine}). Not after {cmd:mple} (r(498)).
+stochastic approximation (default graph name {cmd:nwalaam_trace}; {opt saving()}, {opt export()} and graph options as for {cmd:estat gof}, passed to {helpb graph combine}). Not after {cmd:mple}
+(r(498)).
 
 
 {marker examples}{...}
@@ -425,15 +465,20 @@ stochastic approximation (default graph name {cmd:nwalaam_trace}; {opt saving()}
 
 {pstd}{cmd:nwalaam} stores in {cmd:e()}: {cmd:e(b)}, {cmd:e(V)}; {cmd:e(obs_stats)} (observed statistics), {cmd:e(b_mple)} (pseudo-likelihood
 estimate; missing when it does not exist, for example under perfect separation), {cmd:e(b_start)}, {cmd:e(tratio)}, {cmd:e(diag)};
-scalars {cmd:e(N)}, {cmd:e(n_ones)}, {cmd:e(nodes)}, {cmd:e(ll_pseudo)} (log pseudo-likelihood), {cmd:e(ll)}, {cmd:e(ll_0)} and {cmd:e(df_m)} ({cmd:method(exact)}), {cmd:e(priorvar)}, {cmd:e(bayesiter)}, {cmd:e(bayesburn)}, {cmd:e(bayesthin)}, {cmd:e(simsteps)} (Bayes), matrix {cmd:e(draws)} (Bayes), {cmd:e(runs)}, {cmd:e(runs_used)}, {cmd:e(iterations)}, {cmd:e(thin)}, {cmd:e(burnin)},
-{cmd:e(proposals)}, {cmd:e(acceptance)}, {cmd:e(seed)} (EE), {cmd:e(repetitions)}, {cmd:e(sa_converged)}, {cmd:e(saiter)} (SA); matrices {cmd:e(run_diag)}, {cmd:e(trace1)}; macros {cmd:e(cmd)}, {cmd:e(version)}, {cmd:e(depvar)}, {cmd:e(network)}, {cmd:e(effects)},
-{cmd:e(directed)}, {cmd:e(twomode)}, {cmd:e(modeopt)}, {cmd:e(zone)}, {cmd:e(sampler)}, {cmd:e(method)} ({cmd:sa}, {cmd:ee}, {cmd:exact}, {cmd:bayes} or {cmd:mple}), {cmd:e(cutoff)}, {cmd:e(effects_spec)}, {cmd:e(title)}.
+scalars {cmd:e(N)}, {cmd:e(n_ones)}, {cmd:e(nodes)}, {cmd:e(ll_pseudo)} (log pseudo-likelihood), {cmd:e(ll)}, {cmd:e(ll_0)} and {cmd:e(df_m)} ({cmd:method(exact)}), {cmd:e(priorvar)},
+{cmd:e(bayesiter)}, {cmd:e(bayesburn)}, {cmd:e(bayesthin)}, {cmd:e(simsteps)} (Bayes), matrix {cmd:e(draws)} (Bayes), {cmd:e(runs)}, {cmd:e(runs_used)}, {cmd:e(iterations)}, {cmd:e(thin)},
+{cmd:e(burnin)},
+{cmd:e(proposals)}, {cmd:e(acceptance)}, {cmd:e(seed)} (EE), {cmd:e(repetitions)}, {cmd:e(sa_converged)}, {cmd:e(saiter)} (SA); matrices {cmd:e(run_diag)}, {cmd:e(trace1)}; macros {cmd:e(cmd)},
+{cmd:e(version)}, {cmd:e(depvar)}, {cmd:e(network)}, {cmd:e(effects)},
+{cmd:e(directed)}, {cmd:e(twomode)}, {cmd:e(modeopt)}, {cmd:e(zone)}, {cmd:e(sampler)}, {cmd:e(method)} ({cmd:sa}, {cmd:ee}, {cmd:exact}, {cmd:bayes} or {cmd:mple}), {cmd:e(cutoff)},
+{cmd:e(effects_spec)}, {cmd:e(title)}.
 
 
 {title:References}
 
 {p 4 8 2}Borisenko, A., Byshkin, M., Lomi, A. 2019. A simple algorithm for scalable Monte Carlo inference. arXiv:1901.00533.{p_end}
-{p 4 8 2}Daraganova, G., Robins, G. 2013. Autologistic actor attribute models. In Lusher, Koskinen, Robins (eds.), Exponential Random Graph Models for Social Networks, ch. 9. Cambridge University Press.{p_end}
+{p 4 8 2}Daraganova, G., Robins, G. 2013. Autologistic actor attribute models. In Lusher, Koskinen, Robins (eds.), Exponential Random Graph Models for Social Networks, ch. 9. Cambridge University
+Press.{p_end}
 {p 4 8 2}Caimo, A., Friel, N. 2011. Bayesian inference for exponential random graph models. Social Networks 33: 41-55.{p_end}
 {p 4 8 2}Murray, I., Ghahramani, Z., MacKay, D. J. C. 2006. MCMC for doubly-intractable distributions. Proceedings of the 22nd Conference on Uncertainty in Artificial Intelligence, 359-366.{p_end}
 {p 4 8 2}Snijders, T. A. B. 2002. Markov chain Monte Carlo estimation of exponential random graph models. Journal of Social Structure 3(2).{p_end}
@@ -465,7 +510,8 @@ library does not load either, use {cmd:nwinstall, buildmata(all)}. The build cle
 {title:Manual}
 
 {pstd}
-A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.24397901":doi:10.5281/zenodo.24397901}, all versions. Please cite it by that address and report the package version printed by {cmd:nwalaam version}.
+A user manual (PDF in the {cmd:manual} folder of the package source) is archived at Zenodo, {browse "https://doi.org/10.5281/zenodo.24397901":doi:10.5281/zenodo.24397901}, all versions. Please cite it
+by that address and report the package version printed by {cmd:nwalaam version}.
 {p_end}
 
 
@@ -506,4 +552,4 @@ Then read {browse "https://nwcommands.org/nwalaam/tutorial-1-first-alaam/":nwala
 {help nwcommands}, {help nwset}
 
 {hline}
-{pstd}{it:nwalaam version 1.5.0, 6 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwalaam version 1.5.1, 8 December 2026}{p_end}{* nwversion}
