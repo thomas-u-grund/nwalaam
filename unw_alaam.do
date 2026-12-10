@@ -142,13 +142,13 @@ class AlaamNat {
 void AlaamNat::open()
 {
 	string scalar p, fname, q
-	real scalar rc, ver
+	real scalar rc, rcl, ver
 
 	isopen = 0
 	fname = AlaamPluginFilename()
 	p = AlaamPluginPath()
 	if (p == "" | !fileexists(p)) {
-		errprintf("{p 0 0 2}nwalaam: the compiled plugin {bf:%s} was not found. nwalaam estimates every model with this plugin and has no Mata fallback; reinstall the package with {bf:net install nwalaam, replace}.{p_end}\n", fname)
+		errprintf("{p 0 0 2}nwalaam: the compiled plugin {bf:%s} was not found. nwalaam estimates every model with this plugin and has no Mata fallback; reinstall the package with {bf:net install nwalaam, replace}. To build the plugin on this computer run {bf:nwinstall, buildplugin(nwalaam)} (it needs a C compiler: gcc and make on Linux). Restart Stata afterwards. See https://nwcommands.org/nwalaam/install/#if-the-plugin-does-not-work-on-your-computer{p_end}\n", fname)
 		exit(601)
 	}
 	origframe = st_framecurrent()
@@ -161,13 +161,19 @@ void AlaamNat::open()
 	(void) st_addvar("double", "v2")
 	q = char(34)
 	stata("capture program drop alaamnative")
-	stata("capture program alaamnative, plugin using(" + q + p + q + ")")
-	rc = _stata("plugin call alaamnative v1 v2, " + q + "99 0" + q, 1)
+	rcl = _stata("program alaamnative, plugin using(" + q + p + q + ")", 1)
+	if (rcl == 110) rcl = 0	// already defined: the plugin stays loaded in this session
+	rc = rcl
+	if (rcl == 0) rc = _stata("plugin call alaamnative v1 v2, " + q + "99 0" + q, 1)
 	ver = .
 	if (rc == 0) ver = st_data(1, 2)
 	if (rc != 0 | ver != ALAAM_PROTOCOL_NEEDED()) {
 		close()
-		errprintf("{p 0 0 2}nwalaam: the installed plugin {bf:%s} is too old for this version of nwalaam (or it cannot be loaded). Reinstall the package with {bf:net install nwalaam, replace}.{p_end}\n", fname)
+		if (rcl != 0) {
+			(void) _stata("program alaamnative, plugin using(" + q + p + q + ")")
+			errprintf("{p 0 0 2}nwalaam: the compiled plugin {bf:%s} could not be loaded by Stata (r(%g); Stata's message is shown above). It was probably built for a different system or needs a newer system library. To build the plugin on this computer run {bf:nwinstall, buildplugin(nwalaam)} (it needs a C compiler: gcc and make on Linux). Restart Stata afterwards. See https://nwcommands.org/nwalaam/install/#if-the-plugin-does-not-work-on-your-computer{p_end}\n", fname, rcl)
+		}
+		else errprintf("{p 0 0 2}nwalaam: the installed plugin {bf:%s} does not match this version of nwalaam. Reinstall the package with {bf:net install nwalaam, replace}. To build the plugin on this computer run {bf:nwinstall, buildplugin(nwalaam)} (it needs a C compiler: gcc and make on Linux). Restart Stata afterwards. See https://nwcommands.org/nwalaam/install/#if-the-plugin-does-not-work-on-your-computer{p_end}\n", fname)
 		exit(3495)
 	}
 }

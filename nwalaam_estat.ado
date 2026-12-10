@@ -1,4 +1,4 @@
-*! version 1.5.1  08dec2026 nwalaam_estat
+*! version 1.5.2  10dec2026 nwalaam_estat
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 
 capture program drop nwalaam_estat

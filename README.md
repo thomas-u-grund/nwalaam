@@ -1,6 +1,6 @@
 # nwalaam
 
-<!--version-->**Version 1.5.1** (released 8 December 2026)<!--/version-->
+<!--version-->**Version 1.5.2** (released 10 December 2026)<!--/version-->
 
 Autologistic actor attribute models (ALAAMs) for Stata: a binary outcome on the nodes of a fixed network, explained by the network around the nodes. Part of the [nwcommands](https://nwcommands.org) family of Stata packages for network analysis.
 

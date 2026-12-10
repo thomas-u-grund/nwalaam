@@ -1,6 +1,6 @@
 # NOTICE
 
-<!--version-->**Version 1.5.1** (released 8 December 2026)<!--/version-->
+<!--version-->**Version 1.5.2** (released 10 December 2026)<!--/version-->
 
 nwalaam is Copyright (C) 2026 Thomas U. Grund and is distributed under the GNU General Public License, version 3 (file `LICENSE`).
 

@@ -3,6 +3,13 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.2] - 2026-12-10
+
+### Fixed
+
+- The Linux plugin now loads on older Linux distributions (Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 7 and 8, and later). The plugin of the previous release needed a newer system library (glibc 2.34) and failed to load on these systems. No change to the code or to any result; macOS and Windows plugins are unchanged.
+- When the plugin is missing or cannot be loaded, the error now shows Stata's own message about the load failure and tells how to compile the plugin on your own computer (`nwinstall, buildplugin(nwalaam)`, which needs a C compiler; a link to the instructions on the website) instead of only asking for a reinstall.
+
 ## [1.5.1] - 2026-12-08
 
 ### Fixed
