@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.2  10dec2026 author: Thomas Grund}{...}
+{* *! version 1.5.3  10dec2026 author: Thomas Grund}{...}
 
 
 {marker topic}
@@ -552,4 +552,4 @@ Then read {browse "https://nwcommands.org/nwalaam/tutorial-1-first-alaam/":nwala
 {help nwcommands}, {help nwset}
 
 {hline}
-{pstd}{it:nwalaam version 1.5.2, 10 December 2026}{p_end}{* nwversion}
+{pstd}{it:nwalaam version 1.5.3, 10 December 2026}{p_end}{* nwversion}

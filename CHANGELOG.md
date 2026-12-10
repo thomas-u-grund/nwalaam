@@ -3,6 +3,13 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.3] - 2026-12-10
+
+### Fixed
+
+- A fit by stochastic approximation or equilibrium expectation printed a stray line "matrix e(draws) not found" in its header. The line is gone; nothing else in the output or the results changes.
+- `estat ic` after `nwalaam`, and the output of a Bayesian fit, stopped with r(509) when the calling do-file had set `version 15` or older. They now run under any version.
+
 ## [1.5.2] - 2026-12-10
 
 ### Fixed
@@ -14,13 +21,6 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - Help files: source lines longer than 200 characters are broken (the help Viewer cuts text from about column 245, so options tables and paragraphs ran together); the text is unchanged. No change to the code.
-
-## [Unreleased]
-
-### Fixed
-
-- A fit by stochastic approximation or equilibrium expectation printed a stray line "matrix e(draws) not found" in its header. The line is gone; nothing else in the output or the results changes.
-- `estat ic` after `nwalaam`, and the output of a Bayesian fit, stopped with r(509) when the calling do-file had set `version 15` or older. They now run under any version.
 
 ## [1.5.0] - 2026-12-06
 
