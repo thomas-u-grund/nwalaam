@@ -272,7 +272,9 @@ program _nwalaam_display
 	di as text "Outcome: " as result "`e(depvar)'" as text " (" as result e(n_ones) as text " of " as result e(N) as text ")" _col(48) as text "Network: " as result "`e(network)'"
 	if "`e(method)'" == "sa" di as text "SA repetitions: " as result e(repetitions) as text " (converged: " as result cond(e(sa_converged), "yes", "no") as text ")" _col(48) as text "Proposals per iteration: " as result e(proposals)
 	if "`e(method)'" == "exact" di as text "Log likelihood: " as result %10.4f e(ll) as text _col(48) "Enumerated outcome vectors: " as result 2^e(N)
-	if "`e(method)'" == "bayes" di as text "Draws kept: " as result `: rowsof e(draws)' as text " (burn-in " as result e(bayesburn) as text ", thin " as result e(bayesthin) as text ")" _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
+	if "`e(method)'" == "bayes" {
+		di as text "Draws kept: " as result `: rowsof e(draws)' as text " (burn-in " as result e(bayesburn) as text ", thin " as result e(bayesthin) as text ")" _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
+	}
 	if "`e(method)'" == "ee" di as text "EE runs used: " as result e(runs_used) as text " of " as result e(runs) _col(48) as text "Acceptance rate: " as result %5.3f e(acceptance)
 	di as text "{hline 70}"
 	_nwalaam_tabopts __t, `options'

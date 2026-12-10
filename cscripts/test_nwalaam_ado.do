@@ -268,6 +268,30 @@ foreach set in "density gwcontagion(0.5)" "density logcontagion same(class)" "de
 }
 di as text "  PASS: new directed effects"
 
+* ---- the header of a fit shows no stray message (the Bayesian header line once referenced e(draws) for every method)
+tempfile __lg
+preserve
+import delimited "dev/karate/karate_nodes.csv", clear
+foreach m in sa ee bayes {
+	local __o
+	if "`m'" == "ee" local __o runs(3) iterations(4000) thin(50) burnin(500)
+	capture log close __hdr
+	quietly log using "`__lg'", text replace name(__hdr)
+	nwalaam faction karate, effects(density contagion) method(`m') seed(3) `__o'
+	quietly log close __hdr
+	tempname __fh
+	file open `__fh' using "`__lg'", read text
+	file read `__fh' __line
+	local __stray 0
+	while r(eof) == 0 {
+		if strpos(`"`macval(__line)'"', "not found") local __stray 1
+		file read `__fh' __line
+	}
+	file close `__fh'
+	assert `__stray' == 0
+}
+restore
+
 * ---- version
 nwalaam version
 assert "`r(version)'" == "`__ver'"

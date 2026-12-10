@@ -19,6 +19,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A fit by stochastic approximation or equilibrium expectation printed a stray line "matrix e(draws) not found" in its header. The line is gone; nothing else in the output or the results changes.
 - `estat ic` after `nwalaam`, and the output of a Bayesian fit, stopped with r(509) when the calling do-file had set `version 15` or older. They now run under any version.
 
 ## [1.5.0] - 2026-12-06
