@@ -145,7 +145,12 @@ program _nwalaam_prep
 		capture confirm numeric variable `__v'
 		if _rc {
 			capture mata: mata drop __nwalaam_*
-			di as error "{p 0 0 2}covariate {bf:`__v'} is not a numeric variable in the current dataset.{p_end}"
+			local __tm ""
+			foreach __nmx of local __allnames {
+				if regexm("`__nmx'", "^([a-z0-9]+)_`__v'$") & "`__tm'" == "" local __tm = regexs(1)
+			}
+			if "`__tm'" != "" di as error "{p 0 0 2}`__tm'(): covariate {bf:`__v'} is not a numeric variable in the current dataset.{p_end}"
+			else di as error "{p 0 0 2}covariate {bf:`__v'} is not a numeric variable in the current dataset.{p_end}"
 			error 198
 		}
 		mata: __nwalaam_cov = (__nwalaam_cov \ alaam_pull(__nwalaam_rows, "`__v'")')

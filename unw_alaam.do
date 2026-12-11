@@ -269,8 +269,9 @@ void alaam_effects(string scalar spec, real scalar directed, real scalar twomode
 	string rowvector bip
 	string rowvector toks, un, dn
 	real rowvector uc, dc
-	string scalar tok, nm, arg, c, ps
-	real scalar k, p, j, code, hasarg, par
+	string scalar tok, nm, arg, c, ps, nmj
+	string rowvector cl
+	real scalar k, p, j, code, hasarg, par, jj
 	string matrix tbl
 
 	// name, undirected code, directed code, kind (0 none, 1 parameter (alpha/beta), 2 covariate), default parameter
@@ -357,7 +358,7 @@ void alaam_effects(string scalar spec, real scalar directed, real scalar twomode
 				k++
 				while (k <= cols(toks)) {
 					if (toks[k] == ")") break
-					arg = arg + toks[k]
+					arg = arg + (arg == "" ? "" : " ") + toks[k]
 					k++
 				}
 				k++
@@ -424,24 +425,37 @@ void alaam_effects(string scalar spec, real scalar directed, real scalar twomode
 				exit(198)
 			}
 		}
+		// a covariate, setting-network or distance-matrix term takes a list, ego(a b) is ego(a) ego(b)
+		if (p == 2 | p == 3 | p == 4) {
+			cl = tokens(c)
+			for (jj = 1; jj <= cols(cl); jj++) {
+				c = cl[jj]
+				et = et, code
+				ep = ep, (par >= . ? 0 : par)
+				nmj = abbrev(nm + "_" + c, 32)
+				if (any(names :== nmj)) {
+					errprintf("{p 0 0 2}nwalaam: {bf:%s(%s)}: %s {bf:%s} is listed twice.{p_end}\n", nm, strtrim(arg), (p == 2 ? "the covariate" : (p == 3 ? "the setting network" : "the distance matrix")), c)
+					exit(198)
+				}
+				if (p == 2) {
+					if (!any(covnames :== c)) covnames = covnames, c
+					ec = ec, selectindex(covnames :== c)
+				}
+				else if (p == 3) {
+					if (!any(setnames :== c)) setnames = setnames, c
+					ec = ec, selectindex(setnames :== c)
+				}
+				else {
+					if (!any(distnames :== c)) distnames = distnames, c
+					ec = ec, selectindex(distnames :== c)
+				}
+				names = names, nmj
+			}
+			continue
+		}
 		et = et, code
 		ep = ep, (par >= . ? 0 : par)
-		if (p == 2) {
-			if (!any(covnames :== c)) covnames = covnames, c
-			ec = ec, selectindex(covnames :== c)
-			names = names, abbrev(nm + "_" + c, 32)
-		}
-		else if (p == 3) {
-			if (!any(setnames :== c)) setnames = setnames, c
-			ec = ec, selectindex(setnames :== c)
-			names = names, abbrev(nm + "_" + c, 32)
-		}
-		else if (p == 4) {
-			if (!any(distnames :== c)) distnames = distnames, c
-			ec = ec, selectindex(distnames :== c)
-			names = names, abbrev(nm + "_" + c, 32)
-		}
-		else if ((p == 1 | p == 5 | p == 6) & hasarg) {
+		if ((p == 1 | p == 5 | p == 6) & hasarg) {
 			ps = strtrim(strofreal(par, "%9.4g"))
 			if (substr(ps, 1, 1) == ".") ps = "0" + ps
 			ps = subinstr(ps, ".", "p")

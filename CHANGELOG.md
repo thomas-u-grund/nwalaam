@@ -3,6 +3,12 @@
 All notable changes to nwalaam are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A covariate term of `effects()` takes a list of variables: `ego(a b)`, `alter(a b)`, `same(c e)`, `diff()`, `samecontagion()` and every other effect with a variable, and likewise a list of setting networks (`settinghomophily()`) or distance matrices (`geographichomophily()`, `contagiondist()`). `ego(a b)` is the model of `ego(a) ego(b)`, with the same coefficient names in the same order. Before, `ego(a b)` stopped with the misleading "covariate ab is not a numeric variable". Naming a variable twice in one term is refused with a message that names the term and the variable; the message "covariate x is not a numeric variable" now names the term. Existing calls give identical estimates. Test `test_nwalaam_covlist`. The Mata library is rebuilt.
+
 ## [1.5.3] - 2026-12-10
 
 ### Fixed
