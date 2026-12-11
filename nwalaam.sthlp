@@ -223,7 +223,8 @@ count); 0 < {it:q} <= 1, default 0.5{p_end}
 {p2col :{cmd:contagiondist(}{it:matname}{cmd:)}}sum over the neighbours with the outcome of their distance to the node{p_end}
 {p2colreset}{...}
 
-{pstd}Every effect that takes a variable, a setting network or a distance matrix accepts a list of them: {cmd:ego(}{it:var1 var2}{cmd:)} is the same model as {cmd:ego(}{it:var1}{cmd:) ego(}{it:var2}{cmd:)}, with the same coefficients in the same order
+{pstd}Every effect that takes a variable, a setting network or a distance matrix accepts a list of them: {cmd:ego(}{it:var1 var2}{cmd:)} is the same model as {cmd:ego(}{it:var1}{cmd:) ego(}{it:var2}{cmd:)},
+with the same coefficients in the same order
 ({cmd:ego_var1 ego_var2}). Naming the same variable twice in an effect is an error.{p_end}
 
 {pstd}{bf:Directed networks}{p_end}
