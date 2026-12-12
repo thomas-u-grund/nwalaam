@@ -1,11 +1,11 @@
-*! version 1.5.3  10dec2026 nwalaam
+*! version 1.6.0  12dec2026 nwalaam
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 capture program drop nwalaam_version
 program nwalaam_version, rclass
 	version 14
 	_nwalaam_libcheck
-	local __pkgver "1.5.3"
-	local __pkgdate "10dec2026"
+	local __pkgver "1.6.0"
+	local __pkgdate "12dec2026"
 	mata: st_local("__p", AlaamPluginPath())
 	mata: st_local("__ok", strofreal(AlaamNativeAvailable()))
 	capture which nwversion

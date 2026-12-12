@@ -1,4 +1,4 @@
-*! version 1.5.3  10dec2026 _nwalaam_multi
+*! version 1.6.0  12dec2026 _nwalaam_multi
 * Copyright (C) 2026 Thomas U. Grund. Part of nwalaam; GNU GPL-3 (see LICENSE).
 * nwalaam multi: several outcomes on the same network, fitted as ONE ALAAM on a stacked network (an ALAAM with several outcome nodes
 * per actor, as noted by Stivala, Wang and Lomi 2024): R copies of the actors, the network repeated within each copy (shared effects),
